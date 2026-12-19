@@ -3,47 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>月の畑 — ふわの月齢農占い（試作v2）</title>
+<title>月の畑 — ふわの月齢農占い</title>
+<meta name="description" content="月齢とことわざの日替わりページ。今日の月の巡りと、昔の人の知恵をひとつ。">
 <style>
-:root{--accent:#7a5c2e;--bg:#fbf7ee;--card:#fff;--ink:#2b2418}
-body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:26px;margin:8px 0 2px}.sub{opacity:.7;margin:0 0 18px}
-.card{background:var(--card);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.moon{font-size:72px;line-height:1;text-align:center}
-.center{text-align:center}.big{font-size:20px;font-weight:700}
-button{border:1px solid #ddd;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px}
-button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-input,select,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font:inherit}
+:root{
+  --accent:#c9a45c;
+  --bg:#0d1226; --bg2:#161d3a;
+  --card:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.14);
+  --ink:#f2ecdd; --sub:rgba(242,236,221,.62);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);line-height:1.75;
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  background:
+    radial-gradient(1px 1px at 12% 22%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 12%, #fff7 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 34% 64%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 48%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 56% 34%, #fff5 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 22% 86%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 66% 78%, #fff7 50%, transparent 51%),
+    radial-gradient(900px 520px at 50% -120px, #2a3560 0%, transparent 65%),
+    linear-gradient(180deg, var(--bg2), var(--bg) 340px);
+  background-attachment:fixed;
+  min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:34px 16px 56px}
+header{text-align:center;margin-bottom:22px}
+h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+  font-size:40px;letter-spacing:.28em;margin:0 0 4px;font-weight:600}
+.sub{color:var(--sub);margin:0;font-size:13px;letter-spacing:.14em}
+.card{background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:22px 20px;margin:14px 0;
+  backdrop-filter:blur(6px)}
+.card h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+  font-size:17px;letter-spacing:.18em;margin:0 0 12px;color:var(--accent);
+  font-weight:600}
+.card h3{font-size:14px;letter-spacing:.1em;margin:18px 0 6px;color:var(--sub)}
+.center{text-align:center}
+.moon-wrap{display:flex;justify-content:center;margin:6px 0 10px}
+.moon{font-size:84px;line-height:1.15;width:132px;height:132px;
+  display:flex;align-items:center;justify-content:center;border-radius:50%;
+  background:radial-gradient(circle at 50% 42%, rgba(255,244,200,.22), rgba(255,244,200,.04) 68%);
+  box-shadow:0 0 44px rgba(255,236,180,.28), inset 0 0 26px rgba(255,236,180,.14)}
+.big{font-size:21px;font-weight:700}
+.proverb-text{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+  font-size:22px;line-height:1.6;margin:6px 0}
+button{border:1px solid var(--line);background:rgba(255,255,255,.07);
+  color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer;
+  font:inherit;font-size:14px;transition:all .15s}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);color:#1a1608;border-color:var(--accent);
+  font-weight:700}
+input,select,textarea{width:100%;box-sizing:border-box;padding:11px 12px;
+  border:1px solid var(--line);border-radius:11px;margin:6px 0;font:inherit;
+  background:rgba(0,0,0,.25);color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--sub)}
+input[type=color]{width:64px;height:40px;padding:4px;vertical-align:middle}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.small{font-size:13px;opacity:.75}
-li{margin:6px 0}
+.small{font-size:12.5px;color:var(--sub)}
+ul{list-style:none;margin:8px 0;padding:0}
+li{padding:8px 2px;border-top:1px solid var(--line);font-size:14.5px}
+li:first-child{border-top:none}
+label{font-size:14px}
+footer{text-align:center;color:var(--sub);font-size:12px;margin-top:26px;
+  letter-spacing:.1em}
 </style>
 </head>
 <body>
 <main>
-<h1>🌙 月の畑</h1>
-<p class="sub">ふわの月齢農占い（試作v2・未公開）</p>
+<header>
+  <h1>月の畑</h1>
+  <p class="sub">ふわの月齢農占い</p>
+</header>
 
 <section class="card center">
-  <div class="moon" id="moonIcon">🌙</div>
+  <div class="moon-wrap"><div class="moon" id="moonIcon">🌙</div></div>
   <div class="big" id="moonTitle"></div>
-  <p id="moonDetail"></p>
+  <p class="small" id="moonDetail"></p>
   <p id="fortune"></p>
-  <p class="small" id="sekki"></p>
-  <p class="small" id="streak"></p>
+  <p class="small"><span id="sekki"></span> ／ <span id="streak"></span></p>
 </section>
 
 <section class="card">
   <h2>今日のことわざ</h2>
-  <p class="big" id="proverb"></p>
+  <p class="proverb-text" id="proverb"></p>
   <p id="proverbNote"></p>
   <div class="row">
     <button id="likeBtn">♡ いいね <span id="likeCount"></span></button>
     <button id="bmBtn">☆ ブックマーク <span id="bmCount"></span></button>
     <button id="nextBtn">別のことわざ</button>
   </div>
-  <p class="small">いいね／ブックマークはこの端末に保存されます。みんなの集計は、公開後に集計JSON（counts.json）から読み込む想定です。</p>
   <h3>ブックマーク一覧</h3>
   <ul id="bmList"></ul>
 </section>
@@ -64,15 +114,19 @@ li{margin:6px 0}
 
 <section class="card">
   <h2>カスタマイズ</h2>
-  <label>テーマ色 <input id="theme" type="color" value="#7a5c2e"></label>
-  <label>好きな分野
-    <select id="fav">
-      <option>栽培</option><option>暦・占い</option><option>料理・保存</option>
-      <option>お金</option><option>AI・副業</option><option>暮らし</option>
-    </select>
-  </label>
-  <p class="small">設定・メモ・ブックマークはすべてこの端末のブラウザ内（localStorage）にだけ保存され、サーバーには送られません。</p>
+  <div class="row">
+    <label>テーマ色 <input id="theme" type="color" value="#c9a45c"></label>
+    <label>好きな分野
+      <select id="fav" style="width:auto">
+        <option>栽培</option><option>暦・占い</option><option>料理・保存</option>
+        <option>お金</option><option>AI・副業</option><option>暮らし</option>
+      </select>
+    </label>
+  </div>
+  <p class="small">メモ・ブックマーク・設定はすべてこの端末のブラウザ内（localStorage）にだけ保存され、サーバーには送られません。</p>
 </section>
+
+<footer>🌙 月の巡りと、昔の人の知恵を毎日ひとつ</footer>
 </main>
 
 <script>
@@ -99,7 +153,7 @@ const store = {
   load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } },
   save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
 };
-let db = Object.assign({like:{}, bm:{}, memo:[], visits:[], theme:"#7a5c2e", fav:"栽培"}, store.load());
+let db = Object.assign({like:{}, bm:{}, memo:[], visits:[], theme:"#c9a45c", fav:"栽培"}, store.load());
 const save = () => store.save(db);
 
 /* ---- 月齢計算（既知の新月 2000-01-06 18:14 UTC から） ---- */
