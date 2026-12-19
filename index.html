@@ -126,9 +126,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <textarea id="memoBody" rows="3" placeholder="今日の気づき、思いつき、記録…"></textarea>
   <div class="row">
     <button id="addMemo">記録する</button>
-    <button id="exportBtn">書き出し（JSON）</button>
-    <label><button id="importBtn" type="button">読み込み</button>
-    <input id="importFile" type="file" accept="application/json" hidden></label>
   </div>
   <p class="small" id="storageInfo"></p>
   <ul id="memoList"></ul>
@@ -146,6 +143,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </label>
   </div>
   <p class="small">メモ・ブックマーク・設定はすべてこの端末のブラウザ内（localStorage）にだけ保存され、サーバーには送られません。</p>
+  <div class="row">
+    <button id="exportBtn">全データを書き出し（JSON）</button>
+    <label><button id="importBtn" type="button">全データを読み込み</button>
+    <input id="importFile" type="file" accept="application/json" hidden></label>
+  </div>
+  <p class="small">書き出しには、メモ・いいね・ブックマーク・訪問記録・テーマ色・好きな分野のすべてが含まれます。機種変更のときは、書き出したファイルを新しい端末で読み込んでください。</p>
 </section>
 
 <footer>🌙 月の巡りと、昔の人の知恵を毎日ひとつ</footer>
@@ -277,7 +280,10 @@ $("importFile").onchange = e => { const f = e.target.files[0]; if (!f) return;
     const seen = new Set(db.memo.map(m => m.join("|")));
     (d.memo || []).forEach(m => { if (!seen.has(m.join("|"))) db.memo.push(m); });
     Object.assign(db.like, d.like || {}); Object.assign(db.bm, d.bm || {});
-    save(); renderMemo(); renderProverb(); }); };
+    (d.visits || []).forEach(v => { if (!db.visits.includes(v)) db.visits.push(v); });
+    if (d.theme) db.theme = d.theme;
+    if (d.fav) db.fav = d.fav;
+    save(); applyCustom(); renderMoon(); renderMemo(); renderProverb(); }); };
 $("theme").oninput = e => { db.theme = e.target.value; save(); applyCustom(); };
 $("fav").onchange = e => { db.fav = e.target.value; save(); };
 
