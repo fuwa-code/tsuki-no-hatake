@@ -8,6 +8,10 @@
 <meta property="og:description" content="月齢とことわざの日替わりページ。今日の月の巡りと、昔の人の知恵をひとつ。">
 <meta property="og:type" content="website">
 <meta name="description" content="月齢とことわざの日替わりページ。今日の月の巡りと、昔の人の知恵をひとつ。">
+<meta property="og:url" content="https://fuwa-code.github.io/tsuki-no-hatake/">
+<meta name="theme-color" content="#0d1226">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
 <style>
 :root{
   --accent:#c9a45c;
@@ -85,7 +89,7 @@ label{font-size:14px}
 .cal-head .title{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
   font-size:19px;letter-spacing:.14em;flex:1;text-align:center}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.cal .dow{text-align:center;font-size:12.5px;color:var(--sub);padding:2px 0}
+.cal .dow{text-align:center;font-size:13px;color:var(--sub);padding:2px 0}
 .cal .day{border:1px solid var(--line);border-radius:10px;padding:6px 2px 5px;
   text-align:center;cursor:pointer;background:rgba(255,255,255,.03);
   min-height:58px}
@@ -95,15 +99,25 @@ label{font-size:14px}
 .cal .day.sel{background:rgba(201,164,92,.16)}
 .cal .day .n{font-size:13px;font-weight:700}
 .cal .day .m{font-size:16px;line-height:1.25}
-.cal .day .s{font-size:10px;color:var(--accent)}
+.cal .day .s{font-size:11.5px;color:var(--accent)}
 .cal .day .dot{font-size:9px;color:var(--accent);line-height:1}
 .cal .day.out{opacity:.32}
 #calDetail{margin-top:12px;font-size:14.5px}
 
 
 .tabs{grid-column:1/-1;display:flex;gap:6px;justify-content:center;
-  margin:4px 0 14px;flex-wrap:wrap}
-.tabs button{padding:9px 20px;font-size:14.5px;letter-spacing:.08em}
+  margin:4px 0 14px;position:sticky;top:8px;z-index:20;
+  background:rgba(13,18,38,.88);backdrop-filter:blur(8px);
+  padding:6px;border-radius:999px;border:1px solid var(--line)}
+.tabs button{flex:1;padding:9px 4px;font-size:14px;letter-spacing:.02em;
+  white-space:nowrap;border-color:transparent}
+@media(min-width:640px){.tabs button{flex:none;padding:9px 20px;font-size:14.5px;letter-spacing:.08em}}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px}
+button.zukan-item{text-align:left;width:100%;border-radius:11px;color:var(--ink)}
+button.cal-day{font:inherit;color:var(--ink);border-radius:10px}
+.bm-main{display:block;width:100%;text-align:left;border:none;background:none;
+  padding:0;color:var(--ink);border-radius:0}
 .tabs button.on{background:var(--accent);color:#1a1608;border-color:var(--accent);
   font-weight:700}
 .tabpage{display:contents}
@@ -139,7 +153,7 @@ header{position:relative}
 .zukan-item{border:1px solid var(--line);border-radius:11px;padding:10px 12px;
   font-size:13.5px;cursor:pointer;background:rgba(255,255,255,.03)}
 .zukan-item:hover{border-color:var(--accent)}
-.zukan-item.unseen{opacity:.45}
+.zukan-item.unseen{opacity:.62}
 .zukan-item .c{font-size:11.5px;color:var(--accent)}
 .progress{height:8px;border-radius:99px;background:rgba(255,255,255,.1);
   overflow:hidden;margin:8px 0}
@@ -150,12 +164,12 @@ header{position:relative}
 .quiz-opt.correct{background:#2e5c3a;border-color:#4caf7d;color:#eafff2}
 .quiz-opt.wrong{background:#5c2e2e;border-color:#c05a5a;color:#ffecec}
 .stamps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-.stamp{text-align:center;font-size:11.5px;color:var(--sub)}
+.stamp{text-align:center;font-size:12.5px;color:var(--sub)}
 .stamp .m{font-size:26px;filter:grayscale(1);opacity:.3}
 .stamp.got .m{filter:none;opacity:1}
 .stamp.got{color:var(--accent)}
 .level-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-footer{text-align:center;color:var(--sub);font-size:12px;margin-top:26px;
+footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
 <!-- Google Tag Manager -->
@@ -178,12 +192,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p class="sub">ふわの月齢農占い</p>
 </header>
 
-<nav class="tabs">
+<nav class="tabs" aria-label="ページ切替">
   <button data-tab="today" class="on">🌙 今日</button>
   <button data-tab="calendar">📅 カレンダー</button>
   <button data-tab="proverb">📜 ことわざ</button>
   <button data-tab="bookmark">☆ ブックマーク</button>
-  <button data-tab="memo">✏️ メモ</button>
+  <button data-tab="memo">✏️ 畑日誌</button>
 </nav>
 
 <div class="tabpage" id="page-today">
@@ -196,9 +210,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p id="luckStars" style="font-size:20px;letter-spacing:.3em;color:var(--accent)"></p>
   <p class="small" id="countdown"></p>
   <div class="week" id="weekStrip"></div>
+  <div class="row" style="justify-content:center;margin-top:14px">
+    <button id="shareBtn">今日の月をシェア</button>
+    <span class="small" id="shareMsg" role="status"></span>
+  </div>
 </section>
 
-<section class="card hero">
+<section class="card">
   <div class="level-row">
     <div><span class="big" id="levelTitle"></span>
     <span class="small" id="xpInfo"></span></div>
@@ -209,7 +227,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="stamps" id="stampCard"></div>
 </section>
 
-<section class="card hero">
+<section class="card">
   <h2>今日の豆知識</h2>
   <p class="big" id="tipTitle"></p>
   <p id="tipBody"></p>
@@ -217,14 +235,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p class="small">実践者の知恵から。全 <span id="tipCount"></span> 件</p>
 </section>
 
-<section class="card hero">
+<section class="card">
   <h2>今日のクイズ</h2>
   <p class="proverb-text" id="quizQ"></p>
   <div id="quizOpts"></div>
   <p class="small" id="quizResult"></p>
 </section>
 
-<section class="card hero">
+<section class="card">
   <h2>季節の農作業</h2>
   <p id="seasonWork"></p>
   <p class="small" id="seasonNote"></p>
@@ -242,7 +260,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
   <div class="cal" id="calGrid"></div>
   <div id="calDetail"></div>
-  <p class="small">日付を押すと、その日の月齢と占いが見られます。●はメモを残した日です。</p>
+  <p class="small">日付を押すと、その日の月齢と占いが見られます。●は畑日誌を残した日です。</p>
 </section>
 
 </div>
@@ -286,7 +304,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button id="addMemo">記録する</button>
   </div>
   <p class="small" id="storageInfo"></p>
-  <input id="memoSearch" placeholder="メモを検索">
+  <input id="memoSearch" placeholder="記録を検索">
   <ul id="memoList"></ul>
   <div class="row"><button id="memoMore">もっと見る</button></div>
 </section>
@@ -302,20 +320,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <div class="row">
     <label>テーマ色 <input id="theme" type="color" value="#c9a45c"></label>
-    <label>好きな分野
+    <label>好きな分野（今日のことわざに反映）
       <select id="fav" style="width:auto">
-        <option>栽培</option><option>暦・占い</option><option>ことわざ</option>
-        <option>土づくり</option><option>雑草</option><option>料理・保存</option>
+        <option>すべて</option><option>農事</option><option>天気</option>
+        <option>季節</option><option>植物</option><option>動物</option>
+        <option>月・暦</option><option>言い伝え</option>
       </select>
     </label>
   </div>
-  <p class="small">メモ・ブックマーク・設定はすべてこの端末のブラウザ内（localStorage）にだけ保存され、サーバーには送られません。</p>
+  <p class="small">畑日誌・ブックマーク・設定はすべてこの端末のブラウザ内（localStorage）にだけ保存され、サーバーには送られません。</p>
   <div class="row">
     <button id="exportBtn">全データを書き出し（JSON）</button>
     <label><button id="importBtn" type="button">全データを読み込み</button>
     <input id="importFile" type="file" accept="application/json" hidden></label>
   </div>
-  <p class="small">書き出しには、メモ・いいね・ブックマーク・訪問記録・テーマ色・好きな分野のすべてが含まれます。機種変更のときは、書き出したファイルを新しい端末で読み込んでください。</p>
+  <p class="small">書き出しには、畑日誌・いいね・ブックマーク・訪問記録・テーマ色・好きな分野のすべてが含まれます。機種変更のときは、書き出したファイルを新しい端末で読み込んでください。</p>
 
   </div>
 </div>
@@ -347,7 +366,7 @@ const store = {
   load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } },
   save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
 };
-let db = Object.assign({like:{}, bm:{}, memo:[], visits:[], theme:"#c9a45c", fav:"栽培", seen:{}, xp:0, quiz:{}}, store.load());
+let db = Object.assign({like:{}, bm:{}, memo:[], visits:[], theme:"#c9a45c", fav:"すべて", seen:{}, xp:0, quiz:{}, xpDone:{}}, store.load());
 const save = () => store.save(db);
 
 /* ---- 月齢計算（既知の新月 2000-01-06 18:14 UTC から） ---- */
@@ -411,9 +430,21 @@ const PROVERBS = [["p01", "上農は草を見ずして草を取る", "雑草が�
 
 const $ = id => document.getElementById(id);
 const today = new Date();
-const todayStr = today.toISOString().slice(0,10);
-let seed = [...todayStr].reduce((a,c)=>a+c.charCodeAt(0),0);
-let pIdx = seed % PROVERBS.length;
+function localStr(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0")
+  + "-" + String(d.getDate()).padStart(2,"0"); }
+const todayStr = localStr(today);
+function hashStr(str){ let h = 2166136261;
+  for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return h >>> 0; }
+let seed = hashStr(todayStr);
+function dailyProverbIdx(){
+  const pool = PROVERBS.map((p,i)=>i)
+    .filter(i => !db.fav || db.fav === "すべて" || PROVERBS[i][3] === db.fav);
+  return pool.length ? pool[seed % pool.length] : seed % PROVERBS.length;
+}
+let pIdx = dailyProverbIdx();
+const esc = t => String(t).replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let counts = {}; /* 公開後 counts.json = {"p01":{"like":12,"bm":3},...} を読む */
 
 function renderMoon(){
@@ -422,12 +453,14 @@ function renderMoon(){
   const ph = PHASES.find(p => age < p[0]) || PHASES[PHASES.length-1];
   $("moonIcon").textContent = ph[1];
   $("moonTitle").textContent = ph[2] + "（月齢 " + age.toFixed(1) + "）";
-  $("moonDetail").textContent = "月の明るさ 約" + illum + "% ／ " + todayStr;
+  $("moonDetail").textContent = "月の明るさ 約" + illum + "% ／ "
+    + today.getFullYear() + "年" + (today.getMonth()+1) + "月" + today.getDate()
+    + "日（" + "日月火水木金土"[today.getDay()] + "）";
   $("fortune").textContent = ph[3] + " 今日のラッキー作物は「" + LUCKY[seed % LUCKY.length] + "」。";
   $("sekki").textContent = "二十四節気（目安）: " + sekkiOf(today);
   if (!db.visits.includes(todayStr)) { db.visits.push(todayStr); save(); }
   let streak = 0, d = new Date(today);
-  while (db.visits.includes(d.toISOString().slice(0,10))) { streak++; d.setDate(d.getDate()-1); }
+  while (db.visits.includes(localStr(d))) { streak++; d.setDate(d.getDate()-1); }
   $("streak").textContent = "🔥 連続訪問 " + streak + " 日目";
   const stars = 1 + (seed % 5);
   $("luckStars").textContent = "農運 " + "★".repeat(stars) + "☆".repeat(5-stars);
@@ -447,9 +480,9 @@ function renderMoon(){
   $("seasonWork").textContent = sk + " — " + (SEASON_WORK[sk] || "");
   $("seasonNote").textContent = "二十四節気は目安の日付で表示しています。地域の気候に合わせて読み替えてください。";
 }
-function renderProverb(){
+function renderProverb(markSeen){
   const [id, text, note, cat] = PROVERBS[pIdx];
-  if (!db.seen[id]) { db.seen[id] = 1; save(); }
+  if (markSeen && !db.seen[id]) { db.seen[id] = 1; save(); renderZukan(); }
   $("proverbCat").textContent = cat || "言い伝え";
   $("proverb").textContent = "「" + text + "」";
   $("proverbNote").textContent = note;
@@ -466,22 +499,19 @@ function renderBookmarks(){
     ? list.length + " 件をブックマークしています。押すとことわざページで表示します。"
     : "まだありません。ことわざページで ☆ を押すと、ここに貯まります。";
   $("bmGrid").innerHTML = list.map(p =>
-    '<div class="zukan-item" data-id="' + p[0] + '"><div class="c">' + p[3]
-    + '</div><b>' + p[1] + '</b><div class="small">' + p[2] + '</div>'
+    '<div class="zukan-item"><button class="bm-main" data-id="' + p[0] + '">'
+    + '<span class="c">' + p[3] + '</span><br><b>' + p[1] + '</b>'
+    + '<span class="small" style="display:block">' + p[2] + '</span></button>'
     + '<button class="del" data-del-bm="' + p[0] + '">外す</button></div>').join("");
-  document.querySelectorAll("#bmGrid .zukan-item").forEach(el => {
-    el.onclick = e => {
-      if (e.target.dataset.delBm) return;
+  document.querySelectorAll("#bmGrid .bm-main").forEach(el => {
+    el.onclick = () => {
       pIdx = PROVERBS.findIndex(p => p[0] === el.dataset.id);
-      renderProverb();
+      renderProverb(true);
       document.querySelector('[data-tab="proverb"]').click();
     };
   });
   document.querySelectorAll("[data-del-bm]").forEach(el => {
     el.onclick = () => { db.bm[el.dataset.delBm] = 0; save(); renderProverb(); renderZukan(); };
-  });
-  document.querySelectorAll("[data-del-bm]").forEach(el => {
-    el.onclick = () => { db.bm[el.dataset.delBm] = 0; save(); renderProverb(); };
   });
 }
 let memoLimit = 10;
@@ -491,43 +521,62 @@ function renderMemo(){
     .filter(([m]) => !q || (m[1] + m[2]).includes(q));
   $("memoMore").style.display = filtered.length > memoLimit ? "" : "none";
   $("memoList").innerHTML = filtered.slice(0, memoLimit)
-    .map(([m,i]) => "<li><b>" + m[0] + "</b> " + (m[1] ? "「"+m[1]+"」 " : "") + m[2]
+    .map(([m,i]) => "<li><b>" + esc(m[0]) + "</b> " + (m[1] ? "「"+esc(m[1])+"」 " : "") + esc(m[2])
       + '<button class="del" data-del-memo="' + i + '">削除</button></li>').join("")
-    || "<li class='small'>" + (q ? "「" + q + "」に合うメモはありません。" : "まだメモがありません。今日の気づきをひとつ残してみてください。") + "</li>";
+    || "<li class='small'>" + (q ? "「" + esc(q) + "」に合う記録はありません。" : "まだ記録がありません。今日の気づきをひとつ残してみてください。") + "</li>";
   document.querySelectorAll("[data-del-memo]").forEach(el => {
-    el.onclick = () => { db.memo.splice(+el.dataset.delMemo, 1); save(); renderMemo(); renderCal(); };
+    el.onclick = () => { if (!confirm("この記録を削除しますか？")) return;
+      db.memo.splice(+el.dataset.delMemo, 1); save(); renderMemo(); renderCal(); };
   });
   const bytes = new Blob([localStorage.getItem(KEY) || ""]).size;
   $("storageInfo").textContent = "記録 " + db.memo.length + " 件 ／ 保存容量 約" + bytes + " バイト";
 }
 function applyCustom(){
   document.documentElement.style.setProperty("--accent", db.theme);
-  $("theme").value = db.theme; $("fav").value = db.fav;
+  $("theme").value = db.theme;
+  const favs = [...$("fav").options].map(o => o.value);
+  if (!favs.includes(db.fav)) db.fav = "すべて";
+  $("fav").value = db.fav;
 }
+function awardXp(key, n){ if (!db.xpDone[key]) { db.xpDone[key] = 1; db.xp = (db.xp||0) + n; } }
 $("likeBtn").onclick = () => { const id = PROVERBS[pIdx][0];
-  db.like[id] = db.like[id] ? 0 : 1; if (db.like[id]) { track("like", id); db.xp = (db.xp||0)+2; } save(); renderProverb(); renderLevel(); };
+  db.like[id] = db.like[id] ? 0 : 1;
+  if (db.like[id]) { track("like", id); awardXp("like:"+id, 2); }
+  save(); renderProverb(); renderLevel(); };
 $("bmBtn").onclick = () => { const id = PROVERBS[pIdx][0];
-  db.bm[id] = db.bm[id] ? 0 : 1; if (db.bm[id]) { track("bookmark", id); db.xp = (db.xp||0)+3; } save(); renderProverb(); renderZukan(); renderLevel(); };
-$("nextBtn").onclick = () => { pIdx = (pIdx + 1) % PROVERBS.length; renderProverb(); };
-$("addMemo").onclick = () => { const b = $("memoBody").value.trim(); if (!b) return;
-  db.memo.push([todayStr, $("memoTitle").value.trim(), b]); db.xp = (db.xp||0)+5; save(); renderLevel();
+  db.bm[id] = db.bm[id] ? 0 : 1;
+  if (db.bm[id]) { track("bookmark", id); awardXp("bm:"+id, 3); }
+  save(); renderProverb(); renderZukan(); renderLevel(); };
+$("nextBtn").onclick = () => { pIdx = (pIdx + 1) % PROVERBS.length; renderProverb(true); };
+$("addMemo").onclick = () => { const b = $("memoBody").value.trim();
+  if (!b) { $("memoBody").focus(); return; }
+  db.memo.push([todayStr, $("memoTitle").value.trim(), b]);
+  awardXp("memo:"+todayStr, 5); save(); renderLevel();
   $("memoTitle").value = ""; $("memoBody").value = ""; renderMemo(); renderCal(); };
 $("exportBtn").onclick = () => {
   const blob = new Blob([JSON.stringify(db)], {type:"application/json"});
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "tsuki-no-hatake-" + todayStr + ".json"; a.click(); };
+  a.href = URL.createObjectURL(blob); a.download = "tsuki-no-hatake-" + todayStr + ".json";
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 $("importBtn").onclick = () => $("importFile").click();
 $("importFile").onchange = e => { const f = e.target.files[0]; if (!f) return;
-  f.text().then(t => { const d = JSON.parse(t);
+  f.text().then(t => { let d;
+    try { d = JSON.parse(t); } catch(e) { alert("読み込めませんでした。書き出したJSONファイルを選んでください。"); return; }
     const seen = new Set(db.memo.map(m => m.join("|")));
-    (d.memo || []).forEach(m => { if (!seen.has(m.join("|"))) db.memo.push(m); });
+    (d.memo || []).forEach(m => { if (Array.isArray(m) && !seen.has(m.join("|"))) db.memo.push(m); });
     Object.assign(db.like, d.like || {}); Object.assign(db.bm, d.bm || {});
+    Object.assign(db.seen, d.seen || {}); Object.assign(db.quiz, d.quiz || {});
+    Object.assign(db.xpDone, d.xpDone || {});
+    if (typeof d.xp === "number") db.xp = Math.max(db.xp || 0, d.xp);
     (d.visits || []).forEach(v => { if (!db.visits.includes(v)) db.visits.push(v); });
     if (d.theme) db.theme = d.theme;
     if (d.fav) db.fav = d.fav;
-    save(); applyCustom(); renderMoon(); renderCal(); renderMemo(); renderProverb(); }); };
+    pIdx = dailyProverbIdx();
+    save(); applyCustom(); renderMoon(); renderLevel(); renderCal();
+    renderMemo(); renderProverb(); renderZukan(); renderQuiz();
+    alert("読み込みました。"); }); };
 $("theme").oninput = e => { db.theme = e.target.value; save(); applyCustom(); };
-$("fav").onchange = e => { db.fav = e.target.value; save(); };
+$("fav").onchange = e => { db.fav = e.target.value; pIdx = dailyProverbIdx(); save(); renderProverb(); };
 
 
 /* ---- 月齢カレンダー ---- */
@@ -547,17 +596,18 @@ function renderCal(){
     .map(d => '<div class="dow">' + d + '</div>').join("");
   for (let i = 0; i < 42; i++) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-    const ds = d.toISOString().slice(0,10);
+    const ds = localStr(d);
     const { ph } = phaseOf(d);
     const sekki = SEKKI.find(([sm,sd]) => sm === d.getMonth()+1 && sd === d.getDate());
-    out += '<div class="day' + (d.getMonth() !== m ? " out" : "")
+    out += '<button class="day cal-day' + (d.getMonth() !== m ? " out" : "")
       + (ds === todayStr ? " today" : "") + (ds === calSel ? " sel" : "")
-      + '" data-d="' + ds + '">'
+      + '" data-d="' + ds + '" aria-label="' + (d.getMonth()+1) + '月' + d.getDate()
+      + '日 ' + ph[2] + '">'
       + '<div class="n">' + d.getDate() + '</div>'
       + '<div class="m">' + ph[1] + '</div>'
       + (sekki ? '<div class="s">' + sekki[2] + '</div>' : '')
       + (memoDays.has(ds) ? '<div class="dot">●</div>' : '')
-      + '</div>';
+      + '</button>';
   }
   $("calGrid").innerHTML = out;
   document.querySelectorAll(".cal .day").forEach(el => {
@@ -657,13 +707,13 @@ function renderZukan(){
   $("zukanBar").style.width = Math.round(seenCount / PROVERBS.length * 100) + "%";
   $("zukanGrid").innerHTML = PROVERBS
     .filter(p => zukanCat === "すべて" || p[3] === zukanCat)
-    .map(p => '<div class="zukan-item' + (db.seen[p[0]] ? "" : " unseen")
-      + '" data-id="' + p[0] + '"><div class="c">' + p[3]
-      + (db.bm[p[0]] ? " ☆" : "") + '</div>' + p[1] + '</div>').join("");
-  document.querySelectorAll(".zukan-item").forEach(el =>
+    .map(p => '<button class="zukan-item' + (db.seen[p[0]] ? "" : " unseen")
+      + '" data-id="' + p[0] + '"><span class="c">' + p[3]
+      + (db.bm[p[0]] ? " ☆" : "") + '</span><br>' + p[1] + '</button>').join("");
+  document.querySelectorAll("#zukanGrid .zukan-item").forEach(el =>
     el.onclick = () => {
       pIdx = PROVERBS.findIndex(p => p[0] === el.dataset.id);
-      renderProverb();
+      renderProverb(true);
       window.scrollTo({top:0, behavior:"smooth"});
     });
 }
@@ -687,17 +737,21 @@ function renderMemoPrompt(){
 
 /* ---- タブ切替 ---- */
 document.querySelectorAll(".tabs button").forEach(btn => {
+  btn.setAttribute("aria-selected", btn.classList.contains("on") ? "true" : "false");
   btn.onclick = () => {
-    document.querySelectorAll(".tabs button").forEach(b =>
-      b.classList.toggle("on", b === btn));
+    document.querySelectorAll(".tabs button").forEach(b => {
+      b.classList.toggle("on", b === btn);
+      b.setAttribute("aria-selected", b === btn ? "true" : "false");
+    });
     document.querySelectorAll(".tabpage").forEach(p =>
       p.hidden = p.id !== "page-" + btn.dataset.tab);
+    if (btn.dataset.tab === "proverb") renderProverb(true);
   };
 });
 
 
 /* ---- 設定モーダル ---- */
-$("gearBtn").onclick = () => { $("settingsModal").hidden = false; };
+$("gearBtn").onclick = () => { $("settingsModal").hidden = false; $("modalClose").focus(); };
 $("modalClose").onclick = () => { $("settingsModal").hidden = true; };
 $("modalBackdrop").onclick = () => { $("settingsModal").hidden = true; };
 document.addEventListener("keydown", e => {
@@ -708,6 +762,18 @@ document.addEventListener("keydown", e => {
 $("memoSearch").oninput = () => { memoLimit = 10; renderMemo(); };
 $("memoMore").onclick = () => { memoLimit += 20; renderMemo(); };
 
+$("shareBtn").onclick = async () => {
+  const age = moonAge(today);
+  const ph = PHASES.find(p => age < p[0]) || PHASES[PHASES.length-1];
+  const text = "今日は" + ph[2] + "（月齢" + age.toFixed(1) + "）。" + ph[3]
+    + " #月の畑";
+  const url = "https://fuwa-code.github.io/tsuki-no-hatake/";
+  try {
+    if (navigator.share) { await navigator.share({title:"月の畑", text, url}); }
+    else { await navigator.clipboard.writeText(text + "\n" + url);
+      $("shareMsg").textContent = "コピーしました"; }
+  } catch(e) { /* 共有をやめた場合は何もしない */ }
+};
 fetch("counts.json").then(r => r.ok ? r.json() : {}).then(c => { counts = c; renderProverb(); }).catch(()=>{});
 applyCustom(); renderMoon(); renderLevel(); renderTip(); renderQuiz(); renderCal(); renderProverb(); renderZukan(); renderMemoPrompt(); renderMemo();
 </script>
