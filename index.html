@@ -385,6 +385,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <h2>ことわざ図鑑</h2>
   <p class="small" id="zukanInfo"></p>
   <div class="progress"><div id="zukanBar" style="width:0%"></div></div>
+  <input id="zukanSearch" placeholder="ことわざを検索">
   <div class="row" id="zukanFilter" style="margin-bottom:12px"></div>
   <div class="zukan-grid" id="zukanGrid"></div>
 </section>
@@ -735,6 +736,12 @@ function phaseOf(date){
   const age = moonAge(date);
   return { age, ph: PHASES.find(p => age < p[0]) || PHASES[PHASES.length-1] };
 }
+
+function diaryHtml(dateStr){
+  const entries = db.memo.filter(m => m[0] === dateStr);
+  if (!entries.length) return "";
+  return "<br>📓 この日の畑日誌: " + entries.map(m => esc(m[2])).join(" ／ ");
+}
 function renderCal(){
   const y = calCursor.getFullYear(), m = calCursor.getMonth();
   $("calTitle").textContent = y + "年 " + (m+1) + "月";
@@ -778,7 +785,8 @@ function renderCal(){
     + ph[1] + " " + ph[2] + "（月齢 " + age.toFixed(1) + "）"
     + (holidayOf(calSel) ? "　<span class='hol-name'>" + holidayOf(calSel) + "</span>" : "")
     + "　農運 " + "★".repeat(luck3.score)
-    + (calSel === todayStr ? "" : "　<span class='small'>左の月の表示もこの日になっています</span>");
+    + (calSel === todayStr ? "" : "　<span class='small'>上の月の表示もこの日になっています</span>")
+    + diaryHtml(calSel);
 }
 
 /* ---- カレンダー選択日をヒーローに反映 ---- */
@@ -799,6 +807,13 @@ function showDay(dateStr){
   $("sekki").textContent = "二十四節気（目安）: " + sekkiOf(d);
   const sk = sekkiOf(d);
   $("seasonWork").textContent = sk + " — " + (SEASON_WORK[sk] || "");
+  $("luckStars").textContent = "農運 " + "★".repeat(luck2.score)
+    + "☆".repeat(5-luck2.score) + "（月齢から算出）";
+  const toFull2 = (14.77 - age + 29.53) % 29.53;
+  const toNew2 = (29.53 - age) % 29.53;
+  $("countdown").textContent = "この日から次の満月まで約" + Math.ceil(toFull2)
+    + "日 ／ 次の新月まで約" + Math.ceil(toNew2) + "日";
+  $("shareBtn").textContent = dateStr === todayStr ? "今日の月をシェア" : "この日の月をシェア";
   $("backToday").hidden = dateStr === todayStr;
 }
 $("backToday").onclick = () => { calSel = todayStr; renderCal(); showDay(todayStr); };
@@ -887,8 +902,10 @@ function renderZukan(){
   $("zukanInfo").textContent = "全 " + PROVERBS.length + " 件中 " + seenCount
     + " 件を見ました（" + Math.round(seenCount / PROVERBS.length * 100) + "%）";
   $("zukanBar").style.width = Math.round(seenCount / PROVERBS.length * 100) + "%";
+  const zq = ($("zukanSearch").value || "").trim();
   $("zukanGrid").innerHTML = PROVERBS
     .filter(p => zukanCat === "すべて" || p[3] === zukanCat)
+    .filter(p => !zq || (p[1] + p[2]).includes(zq))
     .map(p => '<button class="zukan-item' + (db.seen[p[0]] ? "" : " unseen")
       + '" data-id="' + p[0] + '"><span class="c">' + p[3]
       + (db.bm[p[0]] ? " ☆" : "") + '</span><br>' + p[1] + '</button>').join("");
@@ -941,14 +958,18 @@ document.addEventListener("keydown", e => {
 });
 
 
+$("zukanSearch").oninput = () => renderZukan();
 $("memoSearch").oninput = () => { memoLimit = 10; renderMemo(); };
 $("memoMore").onclick = () => { memoLimit += 20; renderMemo(); };
 
 $("shareBtn").onclick = async () => {
-  const age = moonAge(today);
+  const d = new Date(calSel + "T12:00:00");
+  const age = moonAge(d);
   const ph = PHASES.find(p => age < p[0]) || PHASES[PHASES.length-1];
-  const text = "今日は" + ph[2] + "（月齢" + age.toFixed(1) + "）。" + ph[3]
-    + " #月の畑";
+  const label = calSel === todayStr ? "今日は"
+    : (d.getMonth()+1) + "月" + d.getDate() + "日は";
+  const text = label + ph[2] + "（月齢" + age.toFixed(1) + "）。" + ph[3]
+    + " ラッキー作物は「" + farmLuck(d).crop + "」。 #月の畑";
   const url = "https://fuwa-code.github.io/tsuki-no-hatake/";
   try {
     if (navigator.share) { await navigator.share({title:"月の畑", text, url}); }
