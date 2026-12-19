@@ -184,6 +184,23 @@ header{position:relative}
   header,footer,.tabs{grid-column:1/-1}
   .hero{grid-column:1/-1}
 }
+
+html[data-theme="asayake"]{--accent:#e88a5a;--bg:#241118;--bg2:#3a1a24;
+  --card:rgba(255,235,220,.09);--line:rgba(255,220,200,.22);
+  --ink:#fdf1e7;--sub:rgba(253,241,231,.85)}
+html[data-theme="mori"]{--accent:#8fce6e;--bg:#0e1a10;--bg2:#16281a;
+  --card:rgba(230,255,230,.08);--line:rgba(200,240,200,.20);
+  --ink:#f0f7e8;--sub:rgba(240,247,232,.85)}
+html[data-theme="washi"]{--accent:#8a5a2b;--bg:#f3ead8;--bg2:#e9dcc2;
+  --card:rgba(255,252,244,.85);--line:rgba(120,90,50,.28);
+  --ink:#33291a;--sub:rgba(51,41,26,.78)}
+html[data-theme="washi"] body{background:linear-gradient(180deg,var(--bg2),var(--bg) 340px)}
+html[data-theme="washi"] button{background:rgba(255,255,255,.6)}
+html[data-theme="washi"] input,html[data-theme="washi"] select,
+html[data-theme="washi"] textarea{background:rgba(255,255,255,.75)}
+html[data-theme="washi"] .modal-box{background:#fbf6ea}
+html[data-theme="washi"] .cal .day,html[data-theme="washi"] .zukan-item{
+  background:rgba(255,255,255,.45)}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -338,7 +355,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="modal-head"><span>設定</span><button id="modalClose" aria-label="閉じる">✕</button></div>
 
   <div class="row">
-    <label>テーマ色 <input id="theme" type="color" value="#c9a45c"></label>
+    <div>テーマ
+      <div class="row" id="themeBtns" style="margin-top:6px">
+        <button data-theme-val="yozora">🌌 夜空</button>
+        <button data-theme-val="asayake">🌅 朝焼け</button>
+        <button data-theme-val="mori">🌲 森</button>
+        <button data-theme-val="washi">📜 和紙</button>
+      </div>
+    </div>
     <label>好きな分野（今日のことわざに反映）
       <select id="fav" style="width:auto">
         <option>すべて</option><option>農事</option><option>天気</option>
@@ -385,7 +409,7 @@ const store = {
   load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } },
   save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
 };
-let db = Object.assign({like:{}, bm:{}, memo:[], visits:[], theme:"#c9a45c", fav:"すべて", seen:{}, xp:0, quiz:{}, xpDone:{}}, store.load());
+let db = Object.assign({like:{}, bm:{}, memo:[], visits:[], theme:"yozora", fav:"すべて", seen:{}, xp:0, quiz:{}, xpDone:{}}, store.load());
 const save = () => store.save(db);
 
 /* ---- 月齢計算（既知の新月 2000-01-06 18:14 UTC から） ---- */
@@ -551,8 +575,11 @@ function renderMemo(){
   $("storageInfo").textContent = "記録 " + db.memo.length + " 件 ／ 保存容量 約" + bytes + " バイト";
 }
 function applyCustom(){
-  document.documentElement.style.setProperty("--accent", db.theme);
-  $("theme").value = db.theme;
+  const themes = ["yozora","asayake","mori","washi"];
+  if (!themes.includes(db.theme)) db.theme = "yozora";
+  document.documentElement.dataset.theme = db.theme;
+  document.querySelectorAll("#themeBtns button").forEach(b =>
+    b.classList.toggle("on", b.dataset.themeVal === db.theme));
   const favs = [...$("fav").options].map(o => o.value);
   if (!favs.includes(db.fav)) db.fav = "すべて";
   $("fav").value = db.fav;
@@ -594,7 +621,8 @@ $("importFile").onchange = e => { const f = e.target.files[0]; if (!f) return;
     save(); applyCustom(); renderMoon(); renderLevel(); renderCal();
     renderMemo(); renderProverb(); renderZukan(); renderQuiz();
     alert("読み込みました。"); }); };
-$("theme").oninput = e => { db.theme = e.target.value; save(); applyCustom(); };
+document.querySelectorAll("#themeBtns button").forEach(b =>
+  b.onclick = () => { db.theme = b.dataset.themeVal; save(); applyCustom(); });
 $("fav").onchange = e => { db.fav = e.target.value; pIdx = dailyProverbIdx(); save(); renderProverb(); };
 
 
