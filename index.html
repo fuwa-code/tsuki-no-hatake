@@ -414,7 +414,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <button data-tab="today" class="on">🌙 今日のページ</button>
   <button data-tab="proverb">📜 図鑑</button>
   <button data-tab="bookmark">☆ ブックマーク</button>
-  <button data-tab="memo">📚 記録一覧</button>
 </nav>
 
 <div class="tabpage" id="page-today">
@@ -514,6 +513,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
   <ul id="dayEntries"></ul>
 </section>
+<section class="card wide">
+  <h2>記録一覧</h2>
+  <p class="small" id="storageInfo"></p>
+  <input id="memoSearch" placeholder="記録を検索">
+  <ul id="memoList"></ul>
+  <div class="row"><button id="memoMore">もっと見る</button></div>
+</section>
 </div>
 </div>
 </div>
@@ -537,18 +543,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="zukan-grid" id="bmGrid"></div>
 </section>
 </div>
-<div class="tabpage" id="page-memo" hidden>
 
-
-<section class="card hero">
-  <h2>記録一覧</h2>
-  <p class="small" id="storageInfo"></p>
-  <input id="memoSearch" placeholder="記録を検索">
-  <ul id="memoList"></ul>
-  <div class="row"><button id="memoMore">もっと見る</button></div>
-</section>
-
-</div>
 
 
 
