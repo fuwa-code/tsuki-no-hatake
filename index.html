@@ -396,7 +396,33 @@ const PHASES = [
   [27.7,"🌘","下弦〜新月前","休ませる時期。道具の手入れや次の計画づくりに。"],
   [29.6,"🌑","新月前","静かに備える日。無理に動かず、観察と記録を。"]
 ];
-const LUCKY = ["ホウレンソウ","ニラ","ニンニク","さつまいも","生姜","大葉","キウイ","えん麦","赤紫蘇","白セージ"];
+/* 農運とラッキー作物の根拠:
+   農運 = 月齢から算出する「育ちの勢い」。新月で最低、満月で最高になる
+   正弦カーブ（月齢栽培で言われる、満ちる時期に地上部の勢いが増すという考え方）。
+   ラッキー作物 = 二十四節気の旬の作物から、満ちる時期は葉物・果菜、
+   欠ける時期は根菜を選ぶ（月齢栽培の言い伝えに基づく）。 */
+const SEASON_CROPS = {
+  "小寒":["ホウレンソウ","大根"],"大寒":["小松菜","ニンジン"],
+  "立春":["春菊","ジャガイモ"],"雨水":["レタス","タマネギ"],
+  "啓蟄":["キャベツ","里芋"],"春分":["ホウレンソウ","ニンジン"],
+  "清明":["レタス","生姜"],"穀雨":["トマト","さつまいも"],
+  "立夏":["キュウリ","生姜"],"小満":["ナス","サトイモ"],
+  "芒種":["ピーマン","さつまいも"],"夏至":["キュウリ","ニンジン"],
+  "小暑":["トマト","枝豆"],"大暑":["ナス","オクラ"],
+  "立秋":["大葉","ニンジン"],"処暑":["白菜の苗","大根"],
+  "白露":["ホウレンソウ","大根"],"秋分":["小松菜","ニンニク"],
+  "寒露":["春菊","ニンニク"],"霜降":["ホウレンソウ","タマネギ"],
+  "立冬":["小松菜","大根"],"小雪":["ホウレンソウ","ニンジン"],
+  "大雪":["春菊","大根"],"冬至":["ホウレンソウ","ニンジン"]
+};
+function farmLuck(date){
+  const age = moonAge(date);
+  const score = Math.max(1, Math.min(5,
+    Math.round(1 + 4 * Math.sin(Math.PI * age / 29.530588853))));
+  const waxing = age < 14.77;
+  const crops = SEASON_CROPS[sekkiOf(date)] || ["ホウレンソウ","大根"];
+  return { score, crop: waxing ? crops[0] : crops[1], waxing };
+}
 const SEKKI = [[1,5,"小寒"],[1,20,"大寒"],[2,4,"立春"],[2,19,"雨水"],[3,5,"啓蟄"],[3,20,"春分"],[4,4,"清明"],[4,20,"穀雨"],[5,5,"立夏"],[5,21,"小満"],[6,5,"芒種"],[6,21,"夏至"],[7,7,"小暑"],[7,22,"大暑"],[8,7,"立秋"],[8,23,"処暑"],[9,7,"白露"],[9,23,"秋分"],[10,8,"寒露"],[10,23,"霜降"],[11,7,"立冬"],[11,22,"小雪"],[12,7,"大雪"],[12,22,"冬至"]];
 function sekkiOf(d){
   let cur = "冬至";
@@ -461,14 +487,14 @@ function renderMoon(){
   $("moonDetail").textContent = "月の明るさ 約" + illum + "% ／ "
     + today.getFullYear() + "年" + (today.getMonth()+1) + "月" + today.getDate()
     + "日（" + "日月火水木金土"[today.getDay()] + "）";
-  $("fortune").textContent = ph[3] + " 今日のラッキー作物は「" + LUCKY[seed % LUCKY.length] + "」。";
+  const luck = farmLuck(today);
+  $("fortune").textContent = ph[3] + " 今日のラッキー作物は「" + luck.crop + "」（" + sekkiOf(today) + "の旬・" + (luck.waxing ? "満ちる月は葉物" : "欠ける月は根菜") + "）。";
   $("sekki").textContent = "二十四節気（目安）: " + sekkiOf(today);
   if (!db.visits.includes(todayStr)) { db.visits.push(todayStr); save(); }
   let streak = 0, d = new Date(today);
   while (db.visits.includes(localStr(d))) { streak++; d.setDate(d.getDate()-1); }
   $("streak").textContent = "🔥 連続訪問 " + streak + " 日目";
-  const stars = 1 + (seed % 5);
-  $("luckStars").textContent = "農運 " + "★".repeat(stars) + "☆".repeat(5-stars);
+  $("luckStars").textContent = "農運 " + "★".repeat(luck.score) + "☆".repeat(5-luck.score) + "（月齢から算出）";
   const toFull = (14.77 - age + 29.53) % 29.53;
   const toNew = (29.53 - age) % 29.53;
   $("countdown").textContent = "次の満月まで約" + Math.ceil(toFull)
@@ -612,7 +638,7 @@ function renderCal(){
     + ph[1] + " " + ph[2]
     + "</b>（月齢 " + age.toFixed(1) + "／明るさ約" + illum + "%／"
     + sekkiOf(sel) + "）<br>" + ph[3]
-    + "<br>ラッキー作物は「" + LUCKY[daySeed2 % LUCKY.length] + "」。"
+    + "<br>農運 " + "★".repeat(farmLuck(sel).score) + " ／ ラッキー作物は「" + farmLuck(sel).crop + "」。"
     + (calSel === todayStr ? "" : "<br><span class='small'>上の月の表示もこの日に切り替わっています。「今日に戻る」で戻せます。</span>");
 }
 
@@ -629,7 +655,8 @@ function showDay(dateStr){
     + "日（" + "日月火水木金土"[d.getDay()] + "）"
     + (dateStr === todayStr ? "" : "（選択中）");
   const daySeed = [...dateStr].reduce((a,c)=>a+c.charCodeAt(0),0);
-  $("fortune").textContent = ph[3] + " ラッキー作物は「" + LUCKY[daySeed % LUCKY.length] + "」。";
+  const luck2 = farmLuck(d);
+  $("fortune").textContent = ph[3] + " ラッキー作物は「" + luck2.crop + "」（" + sekkiOf(d) + "の旬・" + (luck2.waxing ? "満ちる月は葉物" : "欠ける月は根菜") + "）。";
   $("sekki").textContent = "二十四節気（目安）: " + sekkiOf(d);
   const sk = sekkiOf(d);
   $("seasonWork").textContent = sk + " — " + (SEASON_WORK[sk] || "");
