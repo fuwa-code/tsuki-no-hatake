@@ -185,6 +185,25 @@ header{position:relative}
   .hero{grid-column:1/-1}
 }
 
+
+/* --- レイアウト再設計 --- */
+main{max-width:1240px;padding:28px 24px 48px}
+.card{margin:9px 0}
+@media(min-width:860px){
+  main{column-gap:18px}
+  .card{height:100%}
+  .tabpage{display:contents}
+}
+header{margin-bottom:14px}
+h1{font-size:44px}
+.moon{width:150px;height:150px;font-size:96px}
+.big{font-size:23px}
+#fortune{font-size:17px;line-height:1.9}
+.proverb-text{font-size:24px}
+.cal .day{min-height:52px}
+.cal .day .m{font-size:18px}
+#calDetail{font-size:14.5px;line-height:1.8}
+.tabs{margin:2px 0 16px}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -633,14 +652,12 @@ function renderCal(){
   const sel = new Date(calSel + "T12:00:00");
   const { age, ph } = phaseOf(sel);
   const illum = Math.round((1 - Math.cos(2*Math.PI*age/29.530588853)) / 2 * 100);
-  const daySeed2 = [...calSel].reduce((a,c)=>a+c.charCodeAt(0),0);
+  const luck3 = farmLuck(sel);
   $("calDetail").innerHTML = "<b>" + sel.getFullYear() + "年" + (sel.getMonth()+1)
-    + "月" + sel.getDate() + "日（" + "日月火水木金土"[sel.getDay()] + "）　"
-    + ph[1] + " " + ph[2]
-    + "</b>（月齢 " + age.toFixed(1) + "／明るさ約" + illum + "%／"
-    + sekkiOf(sel) + "）<br>" + ph[3]
-    + "<br>農運 " + "★".repeat(farmLuck(sel).score) + " ／ ラッキー作物は「" + farmLuck(sel).crop + "」。"
-    + (calSel === todayStr ? "" : "<br><span class='small'>上の月の表示もこの日に切り替わっています。「今日に戻る」で戻せます。</span>");
+    + "月" + sel.getDate() + "日（" + "日月火水木金土"[sel.getDay()] + "）</b>　"
+    + ph[1] + " " + ph[2] + "（月齢 " + age.toFixed(1) + "）"
+    + "　農運 " + "★".repeat(luck3.score)
+    + (calSel === todayStr ? "" : "　<span class='small'>左の月の表示もこの日になっています</span>");
 }
 
 /* ---- カレンダー選択日をヒーローに反映 ---- */
