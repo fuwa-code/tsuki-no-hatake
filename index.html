@@ -324,6 +324,19 @@ input,select,textarea{background:#141e38;color:var(--ink)}
   .banner svg{height:130px}
   main{max-width:1180px;padding-top:20px}
 }
+
+/* --- 見直し修正 --- */
+.cal .day{height:56px;min-height:56px}
+.cal .day .m{font-size:15px}
+.cal .day.out{opacity:.45}
+.cal .dow:first-child{color:#ff9d9d}
+.small{color:#cdd6ec}
+#luckStars{letter-spacing:.12em}
+.progress{background:#33436b;height:10px}
+.level-row{gap:14px;align-items:baseline}
+#xpInfo{margin-left:10px}
+.stamps .stamp span{color:#cdd6ec;font-size:11.5px}
+button{border-color:#4a5d8f}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -361,10 +374,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <circle cx="980" cy="88" r="1.1" opacity=".5"/><circle cx="150" cy="104" r="1.1" opacity=".5"/>
     <circle cx="520" cy="96" r="1.3" opacity=".6"/><circle cx="1140" cy="110" r="1.2" opacity=".6"/>
   </g>
-  <circle cx="930" cy="78" r="86" fill="url(#moonglow)"/>
-  <circle cx="930" cy="78" r="42" fill="#f7e7b4"/>
-  <circle cx="916" cy="66" r="7" fill="#e8d49a"/><circle cx="944" cy="92" r="5" fill="#e8d49a"/>
-  <circle cx="938" cy="60" r="4" fill="#e8d49a"/>
+  <circle cx="930" cy="92" r="72" fill="url(#moonglow)"/>
+  <circle cx="930" cy="92" r="38" fill="#f7e7b4"/>
+  <circle cx="917" cy="81" r="7" fill="#e8d49a"/><circle cx="943" cy="104" r="5" fill="#e8d49a"/>
+  <circle cx="937" cy="76" r="4" fill="#e8d49a"/>
   <path d="M0 168 Q 300 138 600 158 T 1200 150 V220 H0 Z" fill="#141c33"/>
   <g stroke="#2c3a5e" stroke-width="3" fill="none">
     <path d="M60 220 Q 320 168 600 176"/><path d="M300 220 Q 520 176 760 180"/>
@@ -401,7 +414,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
   <div class="cal" id="calGrid"></div>
   <div id="calDetail"></div>
-  <p class="small"><span class="sp">満月</span>・<span class="sp">新月</span>／金色は節気／赤字は祝日／●は日誌の日</p>
+  <p class="small" style="line-height:1.9"><span class="sp">満月</span>・<span class="sp">新月</span>は特別な日<br>金色は節気、赤字は祝日、●は日誌の日</p>
 </section>
 </aside>
 <div class="diary-main">
@@ -673,7 +686,7 @@ const esc = t => String(t).replace(/[&<>"']/g,
 let counts = {}; /* 公開後 counts.json = {"p01":{"like":12,"bm":3},...} を読む */
 
 function renderMoon(){
-  const age = moonAge(today);
+  const age = moonAge(new Date(todayStr + "T12:00:00"));
   const illum = Math.round((1 - Math.cos(2*Math.PI*age/29.530588853)) / 2 * 100);
   const ph = PHASES.find(p => age < p[0]) || PHASES[PHASES.length-1];
   $("moonIcon").textContent = ph[1];
