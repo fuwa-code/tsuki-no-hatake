@@ -453,6 +453,17 @@ header{position:relative}
 .cal-box .cal .day{height:42px;min-height:42px}
 .cal-box .small{font-size:11px;line-height:1.5}
 .modal-box{top:46%}
+
+/* ラベルは1行だけ・セル内に必ず収める。凡例はグリッドの上 */
+.cal-box .cal .day{position:relative;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;padding:2px 1px 1px;overflow:hidden}
+.cal-box .cal .day .n{font-size:11.5px;line-height:1.15}
+.cal-box .cal .day .m{font-size:11px;line-height:1.15}
+.cal-box .cal .day .s,.cal-box .cal .day .h,.cal-box .cal .day .sp{
+  font-size:8.5px;line-height:1.15;white-space:nowrap}
+.cal-box .cal .day .dot{position:absolute;top:1px;right:3px;font-size:8px;line-height:1}
+.cal-legend{margin:0 0 6px;font-size:10.5px;color:var(--sub);text-align:center}
+.cal-box .cal-head{margin-bottom:4px}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -649,12 +660,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="title" id="calTitle"></div>
     <button id="calNext">次の月 ›</button>
   </div>
+  <p class="cal-legend"><span class="sp">満月・新月</span>／金色は節気／赤字は祝日／●は日誌の日</p>
   <div class="cal" id="calGrid"></div>
   <div class="cal-foot">
     <div id="calDetail"></div>
     <div class="row" style="justify-content:center;margin:8px 0 0"><button id="calGo">この日のページを見る</button></div>
   </div>
-  <p class="small" style="line-height:1.9"><span class="sp">満月</span>・<span class="sp">新月</span>は特別な日<br>金色は節気、赤字は祝日、●は日誌の日</p>
 </section>
   </div>
 </div>
@@ -1019,9 +1030,9 @@ function renderCal(){
       + '日 ' + ph[2] + '">'
       + '<div class="n">' + d.getDate() + '</div>'
       + '<div class="m">' + ph[1] + '</div>'
-      + (sekki ? '<div class="s">' + sekki[2] + '</div>' : '')
-      + (hol ? '<div class="h">' + hol.replace("の日","").replace("記念","") + '</div>' : '')
-      + (special ? '<div class="sp">' + special + '</div>' : '')
+      + (special ? '<div class="sp">' + special + '</div>'
+        : sekki ? '<div class="s">' + sekki[2] + '</div>'
+        : hol ? '<div class="h">' + hol.replace("の日","").replace("記念","") + '</div>' : '')
       + (memoDays.has(ds) ? '<div class="dot">●</div>' : '')
       + '</button>';
   }
