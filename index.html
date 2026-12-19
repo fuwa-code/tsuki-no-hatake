@@ -12,12 +12,12 @@
 :root{
   --accent:#c9a45c;
   --bg:#0d1226; --bg2:#161d3a;
-  --card:rgba(255,255,255,.06);
-  --line:rgba(255,255,255,.14);
-  --ink:#f2ecdd; --sub:rgba(242,236,221,.62);
+  --card:rgba(255,255,255,.10);
+  --line:rgba(255,255,255,.22);
+  --ink:#faf5e8; --sub:rgba(250,245,232,.85);
 }
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);line-height:1.75;
+body{margin:0;color:var(--ink);line-height:1.8;font-size:16px;
   font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
   background:
     radial-gradient(1px 1px at 12% 22%, #fff8 50%, transparent 51%),
@@ -71,11 +71,11 @@ button.on{background:var(--accent);color:#1a1608;border-color:var(--accent);
   font-weight:700}
 input,select,textarea{width:100%;box-sizing:border-box;padding:11px 12px;
   border:1px solid var(--line);border-radius:11px;margin:6px 0;font:inherit;
-  background:rgba(0,0,0,.25);color:var(--ink)}
+  background:rgba(0,0,0,.35);color:var(--ink)}
 input::placeholder,textarea::placeholder{color:var(--sub)}
 input[type=color]{width:64px;height:40px;padding:4px;vertical-align:middle}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.small{font-size:12.5px;color:var(--sub)}
+.small{font-size:13.5px;color:var(--sub)}
 ul{list-style:none;margin:8px 0;padding:0}
 li{padding:8px 2px;border-top:1px solid var(--line);font-size:14.5px}
 li:first-child{border-top:none}
@@ -85,7 +85,7 @@ label{font-size:14px}
 .cal-head .title{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
   font-size:19px;letter-spacing:.14em;flex:1;text-align:center}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.cal .dow{text-align:center;font-size:11.5px;color:var(--sub);padding:2px 0}
+.cal .dow{text-align:center;font-size:12.5px;color:var(--sub);padding:2px 0}
 .cal .day{border:1px solid var(--line);border-radius:10px;padding:6px 2px 5px;
   text-align:center;cursor:pointer;background:rgba(255,255,255,.03);
   min-height:58px}
@@ -110,7 +110,7 @@ label{font-size:14px}
 .tabpage[hidden]{display:none}
 
 .week{display:flex;justify-content:center;gap:14px;margin-top:14px;flex-wrap:wrap}
-.week .d{text-align:center;font-size:11px;color:var(--sub)}
+.week .d{text-align:center;font-size:12px;color:var(--sub)}
 .week .d .m{font-size:22px}
 .week .d.today{color:var(--accent);font-weight:700}
 .del{border:none;background:none;color:var(--sub);padding:2px 8px;font-size:13px}
@@ -140,7 +140,7 @@ header{position:relative}
   font-size:13.5px;cursor:pointer;background:rgba(255,255,255,.03)}
 .zukan-item:hover{border-color:var(--accent)}
 .zukan-item.unseen{opacity:.45}
-.zukan-item .c{font-size:10.5px;color:var(--accent)}
+.zukan-item .c{font-size:11.5px;color:var(--accent)}
 .progress{height:8px;border-radius:99px;background:rgba(255,255,255,.1);
   overflow:hidden;margin:8px 0}
 .progress>div{height:100%;background:var(--accent);border-radius:99px;
@@ -150,7 +150,7 @@ header{position:relative}
 .quiz-opt.correct{background:#2e5c3a;border-color:#4caf7d;color:#eafff2}
 .quiz-opt.wrong{background:#5c2e2e;border-color:#c05a5a;color:#ffecec}
 .stamps{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-.stamp{text-align:center;font-size:10.5px;color:var(--sub)}
+.stamp{text-align:center;font-size:11.5px;color:var(--sub)}
 .stamp .m{font-size:26px;filter:grayscale(1);opacity:.3}
 .stamp.got .m{filter:none;opacity:1}
 .stamp.got{color:var(--accent)}
