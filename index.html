@@ -432,6 +432,12 @@ header{position:relative}
 #calModal,#settingsModal{position:fixed;inset:0;z-index:50}
 .modal-box{max-height:92vh;overflow-y:auto}
 .modal-head button{font-size:18px;padding:8px 14px}
+
+.cal-box .card{padding:8px 4px}
+.cal-box .cal .day{height:52px;min-height:52px}
+.cal .day.today{box-shadow:inset 0 0 0 1px #7fa8e0}
+.cal .day.sel{box-shadow:inset 0 0 0 2px var(--accent);background:#3d3654}
+.modal-box{scrollbar-color:#46598c transparent}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -622,8 +628,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="modal-box cal-box">
     <div class="modal-head"><span>月齢カレンダー</span>
     <button id="calClose" aria-label="閉じる">✕</button></div>
-<section class="card">
-  <h2>月齢カレンダー</h2>
+<section class="card" style="margin:0;border:none;box-shadow:none">
   <div class="cal-head">
     <button id="calPrev">‹ 前の月</button>
     <div class="title" id="calTitle"></div>
