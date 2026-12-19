@@ -267,6 +267,17 @@ h1{font-size:44px}
   .banner svg{height:96px}
   footer{margin-top:4px}
 }
+
+/* --- 日記レイアウト --- */
+.diary-layout{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:1024px){
+  main{height:auto;overflow:visible;grid-template-columns:1fr;max-width:1240px}
+  .diary-layout{grid-template-columns:320px 1fr;column-gap:20px;align-items:start}
+  .diary-side{position:sticky;top:16px}
+  .diary-main{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+  .diary-main .wide{grid-column:1/-1}
+  .card{overflow:visible}
+}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -326,14 +337,30 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </header>
 
 <nav class="tabs" aria-label="ページ切替">
-  <button data-tab="today" class="on">🌙 今日</button>
+  <button data-tab="today" class="on">📓 日記</button>
   <button data-tab="proverb">📜 図鑑</button>
   <button data-tab="bookmark">☆ ブックマーク</button>
-  <button data-tab="memo">✏️ 畑日誌</button>
+  <button data-tab="memo">📚 日誌一覧</button>
 </nav>
 
 <div class="tabpage" id="page-today">
-<section class="card center">
+<div class="diary-layout">
+<aside class="diary-side">
+<section class="card">
+  <h2>月齢カレンダー</h2>
+  <div class="cal-head">
+    <button id="calPrev">‹ 前の月</button>
+    <div class="title" id="calTitle"></div>
+    <button id="calNext">次の月 ›</button>
+  </div>
+  <div class="cal" id="calGrid"></div>
+  <div id="calDetail"></div>
+  <p class="small">日付を押すと、その日の月齢・農運・ラッキー作物が見られます。<span class="sp">満月</span>・<span class="sp">新月</span>は特別な日、金色の文字は二十四節気、赤字は祝日、●は畑日誌を残した日です。</p>
+</section>
+</aside>
+<div class="diary-main">
+
+<section class="card center wide">
   <div class="moon-wrap"><div class="moon" id="moonIcon">🌙</div></div>
   <div class="big" id="moonTitle"></div>
   <p class="small" id="moonDetail"></p>
@@ -358,17 +385,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 </section>
 
-<section class="card">
-  <h2>月齢カレンダー</h2>
-  <div class="cal-head">
-    <button id="calPrev">‹ 前の月</button>
-    <div class="title" id="calTitle"></div>
-    <button id="calNext">次の月 ›</button>
-  </div>
-  <div class="cal" id="calGrid"></div>
-  <div id="calDetail"></div>
-  <p class="small">日付を押すと、その日の月齢・農運・ラッキー作物が見られます。<span class="sp">満月</span>・<span class="sp">新月</span>は特別な日、金色の文字は二十四節気、赤字は祝日、●は畑日誌を残した日です。</p>
-</section>
+
 
 
 
@@ -412,6 +429,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
 
+
+<section class="card wide">
+  <h2 id="diaryTitle">今日の畑日誌</h2>
+  <p class="small" id="memoPrompt"></p>
+  <div class="row" id="memoTags" style="margin-bottom:4px"></div>
+  <textarea id="memoBody" rows="3" placeholder="今日やったこと、気づいたこと…"></textarea>
+  <div class="row">
+    <button id="addMemo">記録する</button>
+  </div>
+  <ul id="dayEntries"></ul>
+</section>
+</div>
+</div>
 </div>
 <div class="tabpage" id="page-proverb" hidden>
 
@@ -436,14 +466,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="tabpage" id="page-memo" hidden>
 
 
-<section class="card">
-  <h2>今日の畑日誌</h2>
-  <p class="small" id="memoPrompt"></p>
-  <div class="row" id="memoTags" style="margin-bottom:4px"></div>
-  <textarea id="memoBody" rows="3" placeholder="今日やったこと、気づいたこと…"></textarea>
-  <div class="row">
-    <button id="addMemo">記録する</button>
-  </div>
+<section class="card hero">
+  <h2>畑日誌の一覧</h2>
   <p class="small" id="storageInfo"></p>
   <input id="memoSearch" placeholder="記録を検索">
   <ul id="memoList"></ul>
@@ -692,9 +716,9 @@ $("bmBtn").onclick = () => { const id = PROVERBS[pIdx][0];
 $("nextBtn").onclick = () => { pIdx = (pIdx + 1) % PROVERBS.length; renderProverb(true); };
 $("addMemo").onclick = () => { const b = $("memoBody").value.trim();
   if (!b) { $("memoBody").focus(); return; }
-  db.memo.push([todayStr, "", b]);
+  db.memo.push([calSel, "", b]);
   awardXp("memo:"+todayStr, 5); save(); renderLevel();
-  $("memoBody").value = ""; renderMemo(); renderCal(); };
+  $("memoBody").value = ""; renderMemo(); renderCal(); renderMemoPrompt(); };
 $("exportBtn").onclick = () => {
   const blob = new Blob([JSON.stringify(db)], {type:"application/json"});
   const a = document.createElement("a");
@@ -809,7 +833,7 @@ function renderCal(){
   }
   $("calGrid").innerHTML = out;
   document.querySelectorAll(".cal .day").forEach(el => {
-    el.onclick = () => { calSel = el.dataset.d; renderCal(); showDay(calSel); };
+    el.onclick = () => { calSel = el.dataset.d; renderCal(); showDay(calSel); renderMemoPrompt(); };
   });
   const sel = new Date(calSel + "T12:00:00");
   const { age, ph } = phaseOf(sel);
@@ -851,7 +875,7 @@ function showDay(dateStr){
   $("shareBtn").textContent = dateStr === todayStr ? "今日の月をシェア" : "この日の月をシェア";
   $("backToday").hidden = dateStr === todayStr;
 }
-$("backToday").onclick = () => { calSel = todayStr; renderCal(); showDay(todayStr); };
+$("backToday").onclick = () => { calSel = todayStr; renderCal(); showDay(todayStr); renderMemoPrompt(); };
 $("calPrev").onclick = () => { calCursor.setMonth(calCursor.getMonth()-1); renderCal(); };
 $("calNext").onclick = () => { calCursor.setMonth(calCursor.getMonth()+1); renderCal(); };
 
@@ -956,9 +980,19 @@ function renderZukan(){
 /* ---- 畑日誌の問いかけとタグ ---- */
 const MEMO_TAGS = ["🌱 種まき","💧 水やり","🧺 収穫","👀 観察","✂️ 手入れ","💡 気づき"];
 function renderMemoPrompt(){
-  const { ph } = phaseOf(today);
-  $("memoPrompt").textContent = "今日は" + ph[2] + "（月齢 " + moonAge(today).toFixed(1)
-    + "）。畑で何をしましたか？記録はカレンダーの●と、あなたの畑の歴史になります。";
+  const d = new Date(calSel + "T12:00:00");
+  const { ph } = phaseOf(d);
+  const isToday = calSel === todayStr;
+  $("diaryTitle").textContent = isToday ? "今日の畑日誌"
+    : (d.getMonth()+1) + "月" + d.getDate() + "日の畑日誌";
+  $("memoPrompt").textContent = (isToday ? "今日は" : "この日は") + ph[2]
+    + "（月齢 " + moonAge(d).toFixed(1) + "）。畑で何をしましたか？";
+  const entries = db.memo.map((m,i)=>[m,i]).filter(([m]) => m[0] === calSel);
+  $("dayEntries").innerHTML = entries.map(([m,i]) =>
+    "<li>" + esc(m[2]) + '<button class="del" data-del-day="' + i + '">削除</button></li>').join("");
+  document.querySelectorAll("[data-del-day]").forEach(el =>
+    el.onclick = () => { db.memo.splice(+el.dataset.delDay,1); save();
+      renderMemo(); renderCal(); renderMemoPrompt(); });
   $("memoTags").innerHTML = MEMO_TAGS.map(t =>
     '<button data-tag="' + t + '">' + t + '</button>').join("");
   document.querySelectorAll("#memoTags button").forEach(el =>
