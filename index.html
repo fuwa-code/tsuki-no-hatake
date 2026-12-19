@@ -182,6 +182,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <button data-tab="today" class="on">🌙 今日</button>
   <button data-tab="calendar">📅 カレンダー</button>
   <button data-tab="proverb">📜 ことわざ</button>
+  <button data-tab="bookmark">☆ ブックマーク</button>
   <button data-tab="memo">✏️ メモ</button>
 </nav>
 
@@ -248,8 +249,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button id="bmBtn">☆ ブックマーク <span id="bmCount"></span></button>
     <button id="nextBtn">別のことわざ</button>
   </div>
-  <h3>ブックマーク一覧</h3>
-  <ul id="bmList"></ul>
 </section>
 
 <section class="card hero">
@@ -261,6 +260,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </section>
 
 </div>
+<div class="tabpage" id="page-bookmark" hidden>
+<section class="card hero">
+  <h2>ブックマーク</h2>
+  <p class="small" id="bmInfo"></p>
+  <div class="zukan-grid" id="bmGrid"></div>
+</section>
+</div>
 <div class="tabpage" id="page-memo" hidden>
 <section class="card">
   <h2>あなたのメモ</h2>
@@ -270,7 +276,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button id="addMemo">記録する</button>
   </div>
   <p class="small" id="storageInfo"></p>
+  <input id="memoSearch" placeholder="メモを検索">
   <ul id="memoList"></ul>
+  <div class="row"><button id="memoMore">もっと見る</button></div>
 </section>
 
 </div>
@@ -440,26 +448,42 @@ function renderProverb(){
   $("bmCount").textContent = (c.bm || 0) + (db.bm[id] ? 1 : 0) || "";
   $("likeBtn").classList.toggle("on", !!db.like[id]);
   $("bmBtn").classList.toggle("on", !!db.bm[id]);
-  $("bmList").innerHTML = PROVERBS.filter(p => db.bm[p[0]])
-    .map(p => '<li class="bm-item" data-id="' + p[0] + '">「' + p[1]
-      + '」<button class="del" data-del-bm="' + p[0] + '">外す</button></li>').join("")
-    || "<li class='small'>まだありません。気に入ったことわざをブックマークすると、ここに貯まります。</li>";
-  document.querySelectorAll(".bm-item").forEach(el => {
+  renderBookmarks();
+}
+function renderBookmarks(){
+  const list = PROVERBS.filter(p => db.bm[p[0]]);
+  $("bmInfo").textContent = list.length
+    ? list.length + " 件をブックマークしています。押すとことわざページで表示します。"
+    : "まだありません。ことわざページで ☆ を押すと、ここに貯まります。";
+  $("bmGrid").innerHTML = list.map(p =>
+    '<div class="zukan-item" data-id="' + p[0] + '"><div class="c">' + p[3]
+    + '</div><b>' + p[1] + '</b><div class="small">' + p[2] + '</div>'
+    + '<button class="del" data-del-bm="' + p[0] + '">外す</button></div>').join("");
+  document.querySelectorAll("#bmGrid .zukan-item").forEach(el => {
     el.onclick = e => {
       if (e.target.dataset.delBm) return;
       pIdx = PROVERBS.findIndex(p => p[0] === el.dataset.id);
       renderProverb();
+      document.querySelector('[data-tab="proverb"]').click();
     };
+  });
+  document.querySelectorAll("[data-del-bm]").forEach(el => {
+    el.onclick = () => { db.bm[el.dataset.delBm] = 0; save(); renderProverb(); renderZukan(); };
   });
   document.querySelectorAll("[data-del-bm]").forEach(el => {
     el.onclick = () => { db.bm[el.dataset.delBm] = 0; save(); renderProverb(); };
   });
 }
+let memoLimit = 10;
 function renderMemo(){
-  $("memoList").innerHTML = db.memo.map((m,i) => [m,i]).reverse()
+  const q = ($("memoSearch").value || "").trim();
+  const filtered = db.memo.map((m,i) => [m,i]).reverse()
+    .filter(([m]) => !q || (m[1] + m[2]).includes(q));
+  $("memoMore").style.display = filtered.length > memoLimit ? "" : "none";
+  $("memoList").innerHTML = filtered.slice(0, memoLimit)
     .map(([m,i]) => "<li><b>" + m[0] + "</b> " + (m[1] ? "「"+m[1]+"」 " : "") + m[2]
       + '<button class="del" data-del-memo="' + i + '">削除</button></li>').join("")
-    || "<li class='small'>まだメモがありません。今日の気づきをひとつ残してみてください。</li>";
+    || "<li class='small'>" + (q ? "「" + q + "」に合うメモはありません。" : "まだメモがありません。今日の気づきをひとつ残してみてください。") + "</li>";
   document.querySelectorAll("[data-del-memo]").forEach(el => {
     el.onclick = () => { db.memo.splice(+el.dataset.delMemo, 1); save(); renderMemo(); renderCal(); };
   });
@@ -642,6 +666,10 @@ $("modalBackdrop").onclick = () => { $("settingsModal").hidden = true; };
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") $("settingsModal").hidden = true;
 });
+
+
+$("memoSearch").oninput = () => { memoLimit = 10; renderMemo(); };
+$("memoMore").onclick = () => { memoLimit += 20; renderMemo(); };
 
 fetch("counts.json").then(r => r.ok ? r.json() : {}).then(c => { counts = c; renderProverb(); }).catch(()=>{});
 applyCustom(); renderMoon(); renderLevel(); renderQuiz(); renderCal(); renderProverb(); renderZukan(); renderMemo();
