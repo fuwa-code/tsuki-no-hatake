@@ -203,7 +203,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 <main>
 <header>
-  <button id="gearBtn" aria-label="設定">⚙</button>
+  <button id="gearBtn" aria-label="データ管理">⚙</button>
   <h1>月の畑</h1>
   <p class="sub">ふわの月齢農占い</p>
 </header>
@@ -224,7 +224,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p class="small"><span id="sekki"></span> ／ <span id="streak"></span></p>
   <p id="luckStars" style="font-size:20px;letter-spacing:.3em;color:var(--accent)"></p>
   <p class="small" id="countdown"></p>
-  <div class="week" id="weekStrip"></div>
   <div class="row" style="justify-content:center;margin-top:14px">
     <button id="shareBtn">今日の月をシェア</button>
     <button id="backToday" hidden>今日に戻る</button>
@@ -318,7 +317,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <h2>今日の畑日誌</h2>
   <p class="small" id="memoPrompt"></p>
   <div class="row" id="memoTags" style="margin-bottom:4px"></div>
-  <input id="memoTitle" placeholder="タイトル（任意）">
   <textarea id="memoBody" rows="3" placeholder="今日やったこと、気づいたこと…"></textarea>
   <div class="row">
     <button id="addMemo">記録する</button>
@@ -336,7 +334,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div id="settingsModal" hidden>
   <div class="modal-backdrop" id="modalBackdrop"></div>
   <div class="modal-box">
-    <div class="modal-head"><span>設定</span><button id="modalClose" aria-label="閉じる">✕</button></div>
+    <div class="modal-head"><span>データ管理</span><button id="modalClose" aria-label="閉じる">✕</button></div>
 
   
   <p class="small">畑日誌・ブックマーク・設定はすべてこの端末のブラウザ内（localStorage）にだけ保存され、サーバーには送られません。</p>
@@ -475,14 +473,6 @@ function renderMoon(){
   const toNew = (29.53 - age) % 29.53;
   $("countdown").textContent = "次の満月まで約" + Math.ceil(toFull)
     + "日 ／ 次の新月まで約" + Math.ceil(toNew) + "日";
-  let strip = "";
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate()+i);
-    const p = PHASES.find(x => moonAge(d) < x[0]) || PHASES[PHASES.length-1];
-    strip += '<div class="d' + (i===0 ? " today" : "") + '"><div class="m">'
-      + p[1] + '</div>' + (i===0 ? "今日" : (d.getMonth()+1)+"/"+d.getDate()) + '</div>';
-  }
-  $("weekStrip").innerHTML = strip;
   const sk = sekkiOf(today);
   $("seasonWork").textContent = sk + " — " + (SEASON_WORK[sk] || "");
   $("seasonNote").textContent = "二十四節気は目安の日付で表示しています。地域の気候に合わせて読み替えてください。";
@@ -552,9 +542,9 @@ $("bmBtn").onclick = () => { const id = PROVERBS[pIdx][0];
 $("nextBtn").onclick = () => { pIdx = (pIdx + 1) % PROVERBS.length; renderProverb(true); };
 $("addMemo").onclick = () => { const b = $("memoBody").value.trim();
   if (!b) { $("memoBody").focus(); return; }
-  db.memo.push([todayStr, $("memoTitle").value.trim(), b]);
+  db.memo.push([todayStr, "", b]);
   awardXp("memo:"+todayStr, 5); save(); renderLevel();
-  $("memoTitle").value = ""; $("memoBody").value = ""; renderMemo(); renderCal(); };
+  $("memoBody").value = ""; renderMemo(); renderCal(); };
 $("exportBtn").onclick = () => {
   const blob = new Blob([JSON.stringify(db)], {type:"application/json"});
   const a = document.createElement("a");
