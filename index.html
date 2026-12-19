@@ -277,9 +277,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 <div class="tabpage" id="page-memo" hidden>
 <section class="card">
-  <h2>あなたのメモ</h2>
+  <h2>今日の畑日誌</h2>
+  <p class="small" id="memoPrompt"></p>
+  <div class="row" id="memoTags" style="margin-bottom:4px"></div>
   <input id="memoTitle" placeholder="タイトル（任意）">
-  <textarea id="memoBody" rows="3" placeholder="今日の気づき、思いつき、記録…"></textarea>
+  <textarea id="memoBody" rows="3" placeholder="今日やったこと、気づいたこと…"></textarea>
   <div class="row">
     <button id="addMemo">記録する</button>
   </div>
@@ -666,6 +668,23 @@ function renderZukan(){
     });
 }
 
+
+/* ---- 畑日誌の問いかけとタグ ---- */
+const MEMO_TAGS = ["🌱 種まき","💧 水やり","🧺 収穫","👀 観察","✂️ 手入れ","💡 気づき"];
+function renderMemoPrompt(){
+  const { ph } = phaseOf(today);
+  $("memoPrompt").textContent = "今日は" + ph[2] + "（月齢 " + moonAge(today).toFixed(1)
+    + "）。畑で何をしましたか？記録はカレンダーの●と、あなたの畑の歴史になります。";
+  $("memoTags").innerHTML = MEMO_TAGS.map(t =>
+    '<button data-tag="' + t + '">' + t + '</button>').join("");
+  document.querySelectorAll("#memoTags button").forEach(el =>
+    el.onclick = () => {
+      const b = $("memoBody");
+      b.value = el.dataset.tag + " " + b.value;
+      b.focus();
+    });
+}
+
 /* ---- タブ切替 ---- */
 document.querySelectorAll(".tabs button").forEach(btn => {
   btn.onclick = () => {
@@ -690,7 +709,7 @@ $("memoSearch").oninput = () => { memoLimit = 10; renderMemo(); };
 $("memoMore").onclick = () => { memoLimit += 20; renderMemo(); };
 
 fetch("counts.json").then(r => r.ok ? r.json() : {}).then(c => { counts = c; renderProverb(); }).catch(()=>{});
-applyCustom(); renderMoon(); renderLevel(); renderTip(); renderQuiz(); renderCal(); renderProverb(); renderZukan(); renderMemo();
+applyCustom(); renderMoon(); renderLevel(); renderTip(); renderQuiz(); renderCal(); renderProverb(); renderZukan(); renderMemoPrompt(); renderMemo();
 </script>
 </body>
 </html>
