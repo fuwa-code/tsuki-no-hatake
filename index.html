@@ -195,7 +195,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <nav class="tabs" aria-label="ページ切替">
   <button data-tab="today" class="on">🌙 今日</button>
   <button data-tab="calendar">📅 カレンダー</button>
-  <button data-tab="proverb">📜 ことわざ</button>
+  <button data-tab="proverb">📜 図鑑</button>
   <button data-tab="bookmark">☆ ブックマーク</button>
   <button data-tab="memo">✏️ 畑日誌</button>
 </nav>
@@ -225,6 +225,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="progress"><div id="xpBar" style="width:0%"></div></div>
   <h3 style="margin-top:14px">月のスタンプカード（訪問した日の月の形が貯まります）</h3>
   <div class="stamps" id="stampCard"></div>
+</section>
+
+<section class="card">
+  <h2>今日のことわざ</h2>
+  <span class="cat-tag" id="proverbCat"></span>
+  <p class="proverb-text" id="proverb"></p>
+  <p id="proverbNote"></p>
+  <div class="row">
+    <button id="likeBtn">♡ いいね <span id="likeCount"></span></button>
+    <button id="bmBtn">☆ ブックマーク <span id="bmCount"></span></button>
+    <button id="nextBtn">別のことわざ</button>
+  </div>
 </section>
 
 <section class="card">
@@ -265,17 +277,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 </div>
 <div class="tabpage" id="page-proverb" hidden>
-<section class="card">
-  <h2>今日のことわざ</h2>
-  <span class="cat-tag" id="proverbCat"></span>
-  <p class="proverb-text" id="proverb"></p>
-  <p id="proverbNote"></p>
-  <div class="row">
-    <button id="likeBtn">♡ いいね <span id="likeCount"></span></button>
-    <button id="bmBtn">☆ ブックマーク <span id="bmCount"></span></button>
-    <button id="nextBtn">別のことわざ</button>
-  </div>
-</section>
+
 
 <section class="card hero">
   <h2>ことわざ図鑑</h2>
@@ -496,8 +498,8 @@ function renderProverb(markSeen){
 function renderBookmarks(){
   const list = PROVERBS.filter(p => db.bm[p[0]]);
   $("bmInfo").textContent = list.length
-    ? list.length + " 件をブックマークしています。押すとことわざページで表示します。"
-    : "まだありません。ことわざページで ☆ を押すと、ここに貯まります。";
+    ? list.length + " 件をブックマークしています。押すと今日のページで表示します。"
+    : "まだありません。今日のページで ☆ を押すと、ここに貯まります。";
   $("bmGrid").innerHTML = list.map(p =>
     '<div class="zukan-item"><button class="bm-main" data-id="' + p[0] + '">'
     + '<span class="c">' + p[3] + '</span><br><b>' + p[1] + '</b>'
@@ -507,7 +509,7 @@ function renderBookmarks(){
     el.onclick = () => {
       pIdx = PROVERBS.findIndex(p => p[0] === el.dataset.id);
       renderProverb(true);
-      document.querySelector('[data-tab="proverb"]').click();
+      document.querySelector('[data-tab="today"]').click();
     };
   });
   document.querySelectorAll("[data-del-bm]").forEach(el => {
