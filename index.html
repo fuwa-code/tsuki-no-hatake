@@ -102,6 +102,14 @@ label{font-size:14px}
   letter-spacing:.06em;list-style:none}
 .settings summary::-webkit-details-marker{display:none}
 .settings[open] summary{margin-bottom:12px;color:var(--accent)}
+
+.tabs{grid-column:1/-1;display:flex;gap:6px;justify-content:center;
+  margin:4px 0 14px;flex-wrap:wrap}
+.tabs button{padding:9px 20px;font-size:14.5px;letter-spacing:.08em}
+.tabs button.on{background:var(--accent);color:#1a1608;border-color:var(--accent);
+  font-weight:700}
+.tabpage{display:contents}
+.tabpage[hidden]{display:none}
 footer{text-align:center;color:var(--sub);font-size:12px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -124,6 +132,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p class="sub">ふわの月齢農占い</p>
 </header>
 
+<nav class="tabs">
+  <button data-tab="today" class="on">🌙 今日</button>
+  <button data-tab="calendar">📅 カレンダー</button>
+  <button data-tab="proverb">📜 ことわざ</button>
+  <button data-tab="memo">✏️ メモ</button>
+</nav>
+
+<div class="tabpage" id="page-today">
 <section class="card center hero">
   <div class="moon-wrap"><div class="moon" id="moonIcon">🌙</div></div>
   <div class="big" id="moonTitle"></div>
@@ -133,6 +149,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </section>
 
 
+</div>
+<div class="tabpage" id="page-calendar" hidden>
 <section class="card hero">
   <h2>月齢カレンダー</h2>
   <div class="cal-head">
@@ -145,6 +163,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p class="small">日付を押すと、その日の月齢と占いが見られます。●はメモを残した日です。</p>
 </section>
 
+</div>
+<div class="tabpage" id="page-proverb" hidden>
 <section class="card">
   <h2>今日のことわざ</h2>
   <p class="proverb-text" id="proverb"></p>
@@ -158,6 +178,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <ul id="bmList"></ul>
 </section>
 
+</div>
+<div class="tabpage" id="page-memo" hidden>
 <section class="card">
   <h2>あなたのメモ</h2>
   <input id="memoTitle" placeholder="タイトル（任意）">
@@ -169,6 +191,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <ul id="memoList"></ul>
 </section>
 
+</div>
 <details class="card settings">
   <summary>⚙ 設定（テーマ色・好きな分野・データの書き出し）</summary>
   <div class="row">
@@ -368,6 +391,17 @@ function renderCal(){
 }
 $("calPrev").onclick = () => { calCursor.setMonth(calCursor.getMonth()-1); renderCal(); };
 $("calNext").onclick = () => { calCursor.setMonth(calCursor.getMonth()+1); renderCal(); };
+
+
+/* ---- タブ切替 ---- */
+document.querySelectorAll(".tabs button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach(b =>
+      b.classList.toggle("on", b === btn));
+    document.querySelectorAll(".tabpage").forEach(p =>
+      p.hidden = p.id !== "page-" + btn.dataset.tab);
+  };
+});
 
 fetch("counts.json").then(r => r.ok ? r.json() : {}).then(c => { counts = c; renderProverb(); }).catch(()=>{});
 applyCustom(); renderMoon(); renderCal(); renderProverb(); renderMemo();
