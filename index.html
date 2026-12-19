@@ -376,6 +376,26 @@ header{position:relative}
   main{height:100vh}
   #page-today,#page-proverb,#page-bookmark{flex:1;min-height:0;overflow-y:auto}
 }
+
+/* --- スマホ（畑で片手操作） --- */
+@media(max-width:1023px){
+  main{padding:12px 12px 92px}
+  .banner svg{height:104px}
+  .banner-title h1{font-size:28px}
+  .banner-title .sub{font-size:11.5px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;
+    justify-content:space-around;margin:0;padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+    background:rgba(16,24,46,.96);border-top:1px solid var(--line)}
+  .tabs button{flex:1;padding:12px 4px;font-size:14px}
+  .card{padding:16px 14px;margin:8px 0}
+  .moon{width:84px;height:84px;font-size:54px}
+  .big{font-size:19px}
+  .proverb-text{font-size:19px}
+  button{padding:11px 16px}
+  .cal .day{height:52px;min-height:52px}
+  textarea{font-size:16px}
+  input{font-size:16px}
+}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
