@@ -231,6 +231,10 @@ h1{font-size:44px}
 
 .cal .day .sp{font-size:9.5px;color:var(--accent);font-weight:700;line-height:1.2}
 .sp{color:var(--accent);font-weight:700}
+
+.cal .day{height:54px;min-height:54px;overflow:hidden}
+#calDetail{min-height:3.4em}
+.cal-head .title{font-size:17px}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -312,17 +316,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
-<section class="card">
-  <h2>月齢カレンダー</h2>
-  <div class="cal-head">
-    <button id="calPrev">‹ 前の月</button>
-    <div class="title" id="calTitle"></div>
-    <button id="calNext">次の月 ›</button>
-  </div>
-  <div class="cal" id="calGrid"></div>
-  <div id="calDetail"></div>
-  <p class="small">日付を押すと、その日の月齢・農運・ラッキー作物が見られます。<span class="sp">満月</span>・<span class="sp">新月</span>は特別な日、金色の文字は二十四節気、赤字は祝日、●は畑日誌を残した日です。</p>
-</section>
+
 
 
 
@@ -368,6 +362,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="progress"><div id="xpBar" style="width:0%"></div></div>
   <h3 style="margin-top:14px">月のスタンプカード（訪問した日の月の形が貯まります）</h3>
   <div class="stamps" id="stampCard"></div>
+</section>
+
+<section class="card">
+  <h2>月齢カレンダー</h2>
+  <div class="cal-head">
+    <button id="calPrev">‹ 前の月</button>
+    <div class="title" id="calTitle"></div>
+    <button id="calNext">次の月 ›</button>
+  </div>
+  <div class="cal" id="calGrid"></div>
+  <div id="calDetail"></div>
+  <p class="small">日付を押すと、その日の月齢・農運・ラッキー作物が見られます。<span class="sp">満月</span>・<span class="sp">新月</span>は特別な日、金色の文字は二十四節気、赤字は祝日、●は畑日誌を残した日です。</p>
 </section>
 
 
