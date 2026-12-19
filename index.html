@@ -28,7 +28,18 @@ body{margin:0;color:var(--ink);line-height:1.75;
     linear-gradient(180deg, var(--bg2), var(--bg) 340px);
   background-attachment:fixed;
   min-height:100vh}
-main{max-width:640px;margin:0 auto;padding:34px 16px 56px}
+main{max-width:1080px;margin:0 auto;padding:40px 20px 64px;
+  display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:860px){
+  main{grid-template-columns:1fr 1fr;column-gap:18px}
+  header,footer{grid-column:1/-1}
+  .hero{grid-column:1/-1}
+  h1{font-size:52px}
+  .moon{width:168px;height:168px;font-size:108px}
+  .big{font-size:24px}
+  .proverb-text{font-size:26px}
+  .card{padding:28px 30px}
+}
 header{text-align:center;margin-bottom:22px}
 h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
   font-size:40px;letter-spacing:.28em;margin:0 0 4px;font-weight:600}
@@ -88,7 +99,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p class="sub">ふわの月齢農占い</p>
 </header>
 
-<section class="card center">
+<section class="card center hero">
   <div class="moon-wrap"><div class="moon" id="moonIcon">🌙</div></div>
   <div class="big" id="moonTitle"></div>
   <p class="small" id="moonDetail"></p>
