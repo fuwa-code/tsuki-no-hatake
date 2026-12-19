@@ -96,6 +96,12 @@ label{font-size:14px}
 .cal .day .dot{font-size:9px;color:var(--accent);line-height:1}
 .cal .day.out{opacity:.32}
 #calDetail{margin-top:12px;font-size:14.5px}
+
+.settings{grid-column:1/-1;padding:14px 20px}
+.settings summary{cursor:pointer;color:var(--sub);font-size:14px;
+  letter-spacing:.06em;list-style:none}
+.settings summary::-webkit-details-marker{display:none}
+.settings[open] summary{margin-bottom:12px;color:var(--accent)}
 footer{text-align:center;color:var(--sub);font-size:12px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -163,8 +169,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <ul id="memoList"></ul>
 </section>
 
-<section class="card">
-  <h2>カスタマイズ</h2>
+<details class="card settings">
+  <summary>⚙ 設定（テーマ色・好きな分野・データの書き出し）</summary>
   <div class="row">
     <label>テーマ色 <input id="theme" type="color" value="#c9a45c"></label>
     <label>好きな分野
@@ -181,7 +187,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <input id="importFile" type="file" accept="application/json" hidden></label>
   </div>
   <p class="small">書き出しには、メモ・いいね・ブックマーク・訪問記録・テーマ色・好きな分野のすべてが含まれます。機種変更のときは、書き出したファイルを新しい端末で読み込んでください。</p>
-</section>
+</details>
 
 <footer>🌙 月の巡りと、昔の人の知恵を毎日ひとつ</footer>
 </main>
