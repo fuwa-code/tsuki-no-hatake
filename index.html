@@ -348,6 +348,10 @@ button{border-color:#4a5d8f}
 header{position:relative}
 .big{word-break:keep-all;overflow-wrap:anywhere}
 #luckStars{letter-spacing:.06em}
+
+.memo-date{border:none;background:none;color:var(--accent);font-weight:700;
+  padding:2px 4px;cursor:pointer}
+.memo-date:hover{text-decoration:underline}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -762,9 +766,21 @@ function renderMemo(){
     .filter(([m]) => !q || (m[1] + m[2]).includes(q));
   $("memoMore").style.display = filtered.length > memoLimit ? "" : "none";
   $("memoList").innerHTML = filtered.slice(0, memoLimit)
-    .map(([m,i]) => "<li><b>" + esc(m[0]) + "</b> " + (m[1] ? "「"+esc(m[1])+"」 " : "") + esc(m[2])
-      + '<button class="del" data-del-memo="' + i + '">削除</button></li>').join("")
+    .map(([m,i]) => {
+      const d = new Date(m[0] + "T12:00:00");
+      const { ph } = phaseOf(d);
+      const label = d.getFullYear() + "年" + (d.getMonth()+1) + "月" + d.getDate()
+        + "日（" + "日月火水木金土"[d.getDay()] + "）" + ph[1];
+      return "<li><button class='memo-date' data-goto-day='" + m[0] + "'>" + label + "</button> "
+        + esc(m[2])
+        + '<button class="del" data-del-memo="' + i + '">削除</button></li>';
+    }).join("")
     || "<li class='small'>" + (q ? "「" + esc(q) + "」に合う記録はありません。" : "まだ記録がありません。今日の気づきをひとつ残してみてください。") + "</li>";
+  document.querySelectorAll("[data-goto-day]").forEach(el => {
+    el.onclick = () => { calSel = el.dataset.gotoDay;
+      document.querySelector('[data-tab="today"]').click();
+      renderCal(); showDay(calSel); renderMemoPrompt(); };
+  });
   document.querySelectorAll("[data-del-memo]").forEach(el => {
     el.onclick = () => { if (!confirm("この記録を削除しますか？")) return;
       db.memo.splice(+el.dataset.delMemo, 1); save(); renderMemo(); renderCal(); };
