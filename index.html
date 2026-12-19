@@ -257,6 +257,16 @@ h1{font-size:44px}
   .tabs{margin:0 0 10px}
   header{margin-bottom:8px}
 }
+
+@media(min-width:1024px){
+  main{grid-template-columns:1fr 1fr 1fr;max-width:1400px;
+    height:100vh;box-sizing:border-box;overflow:hidden;
+    grid-template-rows:auto auto 1fr 1fr auto}
+  header,.tabs,footer{grid-column:1/-1}
+  .card{overflow-y:auto;min-height:0}
+  .banner svg{height:96px}
+  footer{margin-top:4px}
+}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -336,6 +346,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button id="backToday" hidden>今日に戻る</button>
     <span class="small" id="shareMsg" role="status"></span>
   </div>
+  <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+  <div class="level-row">
+    <div><span class="big" id="levelTitle"></span>
+    <span class="small" id="xpInfo"></span></div>
+    <div class="small" id="titleBadge"></div>
+  </div>
+  <div class="progress"><div id="xpBar" style="width:0%"></div></div>
+  <h3 style="margin-top:14px">月のスタンプカード（訪問した日の月の形が貯まります）</h3>
+  <div class="stamps" id="stampCard"></div>
+
 </section>
 
 <section class="card">
@@ -387,16 +407,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p class="small" id="seasonNote"></p>
 </section>
 
-<section class="card">
-  <div class="level-row">
-    <div><span class="big" id="levelTitle"></span>
-    <span class="small" id="xpInfo"></span></div>
-    <div class="small" id="titleBadge"></div>
-  </div>
-  <div class="progress"><div id="xpBar" style="width:0%"></div></div>
-  <h3 style="margin-top:14px">月のスタンプカード（訪問した日の月の形が貯まります）</h3>
-  <div class="stamps" id="stampCard"></div>
-</section>
+
 
 
 
