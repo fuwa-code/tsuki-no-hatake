@@ -211,8 +211,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="week" id="weekStrip"></div>
   <div class="row" style="justify-content:center;margin-top:14px">
     <button id="shareBtn">今日の月をシェア</button>
+    <button id="backToday" hidden>今日に戻る</button>
     <span class="small" id="shareMsg" role="status"></span>
   </div>
+</section>
+
+<section class="card hero">
+  <h2>月齢カレンダー</h2>
+  <div class="cal-head">
+    <button id="calPrev">‹ 前の月</button>
+    <div class="title" id="calTitle"></div>
+    <button id="calNext">次の月 ›</button>
+  </div>
+  <div class="cal" id="calGrid"></div>
+  <div id="calDetail"></div>
+  <p class="small">日付を押すと、その日の月齢と占いが見られます。●は畑日誌を残した日です。</p>
 </section>
 
 <section class="card">
@@ -281,17 +294,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </section>
 </div>
 <div class="tabpage" id="page-memo" hidden>
-<section class="card hero">
-  <h2>月齢カレンダー</h2>
-  <div class="cal-head">
-    <button id="calPrev">‹ 前の月</button>
-    <div class="title" id="calTitle"></div>
-    <button id="calNext">次の月 ›</button>
-  </div>
-  <div class="cal" id="calGrid"></div>
-  <div id="calDetail"></div>
-  <p class="small">日付を押すと、その日の月齢と占いが見られます。●は畑日誌を残した日です。</p>
-</section>
+
 
 <section class="card">
   <h2>今日の畑日誌</h2>
@@ -610,7 +613,7 @@ function renderCal(){
   }
   $("calGrid").innerHTML = out;
   document.querySelectorAll(".cal .day").forEach(el => {
-    el.onclick = () => { calSel = el.dataset.d; renderCal(); };
+    el.onclick = () => { calSel = el.dataset.d; renderCal(); showDay(calSel); window.scrollTo({top:0, behavior:"smooth"}); };
   });
   const sel = new Date(calSel + "T12:00:00");
   const { age, ph } = phaseOf(sel);
@@ -619,6 +622,27 @@ function renderCal(){
     + "</b>（月齢 " + age.toFixed(1) + "／明るさ約" + illum + "%／"
     + sekkiOf(sel) + "）<br>" + ph[3];
 }
+
+/* ---- カレンダー選択日をヒーローに反映 ---- */
+function showDay(dateStr){
+  const d = new Date(dateStr + "T12:00:00");
+  const age = moonAge(d);
+  const illum = Math.round((1 - Math.cos(2*Math.PI*age/29.530588853)) / 2 * 100);
+  const ph = PHASES.find(p => age < p[0]) || PHASES[PHASES.length-1];
+  $("moonIcon").textContent = ph[1];
+  $("moonTitle").textContent = ph[2] + "（月齢 " + age.toFixed(1) + "）";
+  $("moonDetail").textContent = "月の明るさ 約" + illum + "% ／ "
+    + d.getFullYear() + "年" + (d.getMonth()+1) + "月" + d.getDate()
+    + "日（" + "日月火水木金土"[d.getDay()] + "）"
+    + (dateStr === todayStr ? "" : "（選択中）");
+  const daySeed = [...dateStr].reduce((a,c)=>a+c.charCodeAt(0),0);
+  $("fortune").textContent = ph[3] + " ラッキー作物は「" + LUCKY[daySeed % LUCKY.length] + "」。";
+  $("sekki").textContent = "二十四節気（目安）: " + sekkiOf(d);
+  const sk = sekkiOf(d);
+  $("seasonWork").textContent = sk + " — " + (SEASON_WORK[sk] || "");
+  $("backToday").hidden = dateStr === todayStr;
+}
+$("backToday").onclick = () => { calSel = todayStr; renderCal(); showDay(todayStr); };
 $("calPrev").onclick = () => { calCursor.setMonth(calCursor.getMonth()-1); renderCal(); };
 $("calNext").onclick = () => { calCursor.setMonth(calCursor.getMonth()+1); renderCal(); };
 
