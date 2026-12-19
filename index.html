@@ -441,6 +441,10 @@ header{position:relative}
 
 #calGo{position:sticky;bottom:0}
 .cal-box .row:has(#calGo){position:sticky;bottom:0;background:#1d2947;padding:8px 0}
+
+.cal-foot{position:sticky;bottom:0;background:#1d2947;padding:10px 0 6px;
+  border-top:1px solid var(--line)}
+#calDetail{min-height:0}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -638,8 +642,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <button id="calNext">次の月 ›</button>
   </div>
   <div class="cal" id="calGrid"></div>
-  <div id="calDetail"></div>
-  <div class="row" style="justify-content:center;margin:10px 0"><button id="calGo">この日のページを見る</button></div>
+  <div class="cal-foot">
+    <div id="calDetail"></div>
+    <div class="row" style="justify-content:center;margin:8px 0 0"><button id="calGo">この日のページを見る</button></div>
+  </div>
   <p class="small" style="line-height:1.9"><span class="sp">満月</span>・<span class="sp">新月</span>は特別な日<br>金色は節気、赤字は祝日、●は日誌の日</p>
 </section>
   </div>
