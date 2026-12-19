@@ -401,6 +401,11 @@ header{position:relative}
   #luckStars{font-size:17px;letter-spacing:.02em}
   #gearBtn{top:8px;right:10px}
 }
+
+.stamps .stamp{opacity:.75}
+.stamps .stamp.got{opacity:1}
+.stamps .stamp .m{font-size:26px;filter:brightness(1.5)}
+#luckStars{letter-spacing:.04em}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -971,7 +976,7 @@ function renderCal(){
   const illum = Math.round((1 - Math.cos(2*Math.PI*age/29.530588853)) / 2 * 100);
   const luck3 = farmLuck(sel);
   $("calDetail").innerHTML = "<b>" + sel.getFullYear() + "年" + (sel.getMonth()+1)
-    + "月" + sel.getDate() + "日（" + "日月火水木金土"[sel.getDay()] + "）</b>　"
+    + "月" + sel.getDate() + "日（" + "日月火水木金土"[sel.getDay()] + "）</b><br>"
     + ph[1] + " " + ph[2] + "（月齢 " + age.toFixed(1) + "）"
     + (holidayOf(calSel) ? "　<span class='hol-name'>" + holidayOf(calSel) + "</span>" : "")
     + "　農運 " + "★".repeat(luck3.score)
