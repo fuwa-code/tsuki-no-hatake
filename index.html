@@ -77,6 +77,25 @@ ul{list-style:none;margin:8px 0;padding:0}
 li{padding:8px 2px;border-top:1px solid var(--line);font-size:14.5px}
 li:first-child{border-top:none}
 label{font-size:14px}
+
+.cal-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cal-head .title{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+  font-size:19px;letter-spacing:.14em;flex:1;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .dow{text-align:center;font-size:11.5px;color:var(--sub);padding:2px 0}
+.cal .day{border:1px solid var(--line);border-radius:10px;padding:6px 2px 5px;
+  text-align:center;cursor:pointer;background:rgba(255,255,255,.03);
+  min-height:58px}
+.cal .day:hover{border-color:var(--accent)}
+.cal .day.today{border-color:var(--accent);
+  box-shadow:0 0 0 1px var(--accent),0 0 14px rgba(201,164,92,.35)}
+.cal .day.sel{background:rgba(201,164,92,.16)}
+.cal .day .n{font-size:13px;font-weight:700}
+.cal .day .m{font-size:16px;line-height:1.25}
+.cal .day .s{font-size:10px;color:var(--accent)}
+.cal .day .dot{font-size:9px;color:var(--accent);line-height:1}
+.cal .day.out{opacity:.32}
+#calDetail{margin-top:12px;font-size:14.5px}
 footer{text-align:center;color:var(--sub);font-size:12px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -105,6 +124,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p class="small" id="moonDetail"></p>
   <p id="fortune"></p>
   <p class="small"><span id="sekki"></span> ／ <span id="streak"></span></p>
+</section>
+
+
+<section class="card hero">
+  <h2>月齢カレンダー</h2>
+  <div class="cal-head">
+    <button id="calPrev">‹ 前の月</button>
+    <div class="title" id="calTitle"></div>
+    <button id="calNext">次の月 ›</button>
+  </div>
+  <div class="cal" id="calGrid"></div>
+  <div id="calDetail"></div>
+  <p class="small">日付を押すと、その日の月齢と占いが見られます。●はメモを残した日です。</p>
 </section>
 
 <section class="card">
@@ -269,7 +301,7 @@ $("bmBtn").onclick = () => { const id = PROVERBS[pIdx][0];
 $("nextBtn").onclick = () => { pIdx = (pIdx + 1) % PROVERBS.length; renderProverb(); };
 $("addMemo").onclick = () => { const b = $("memoBody").value.trim(); if (!b) return;
   db.memo.push([todayStr, $("memoTitle").value.trim(), b]); save();
-  $("memoTitle").value = ""; $("memoBody").value = ""; renderMemo(); };
+  $("memoTitle").value = ""; $("memoBody").value = ""; renderMemo(); renderCal(); };
 $("exportBtn").onclick = () => {
   const blob = new Blob([JSON.stringify(db)], {type:"application/json"});
   const a = document.createElement("a");
@@ -283,12 +315,56 @@ $("importFile").onchange = e => { const f = e.target.files[0]; if (!f) return;
     (d.visits || []).forEach(v => { if (!db.visits.includes(v)) db.visits.push(v); });
     if (d.theme) db.theme = d.theme;
     if (d.fav) db.fav = d.fav;
-    save(); applyCustom(); renderMoon(); renderMemo(); renderProverb(); }); };
+    save(); applyCustom(); renderMoon(); renderCal(); renderMemo(); renderProverb(); }); };
 $("theme").oninput = e => { db.theme = e.target.value; save(); applyCustom(); };
 $("fav").onchange = e => { db.fav = e.target.value; save(); };
 
+
+/* ---- 月齢カレンダー ---- */
+let calCursor = new Date(today.getFullYear(), today.getMonth(), 1);
+let calSel = todayStr;
+function phaseOf(date){
+  const age = moonAge(date);
+  return { age, ph: PHASES.find(p => age < p[0]) || PHASES[PHASES.length-1] };
+}
+function renderCal(){
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  $("calTitle").textContent = y + "年 " + (m+1) + "月";
+  const first = new Date(y, m, 1);
+  const start = new Date(y, m, 1 - first.getDay());
+  const memoDays = new Set(db.memo.map(x => x[0]));
+  let out = ["日","月","火","水","木","金","土"]
+    .map(d => '<div class="dow">' + d + '</div>').join("");
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const ds = d.toISOString().slice(0,10);
+    const { ph } = phaseOf(d);
+    const sekki = SEKKI.find(([sm,sd]) => sm === d.getMonth()+1 && sd === d.getDate());
+    out += '<div class="day' + (d.getMonth() !== m ? " out" : "")
+      + (ds === todayStr ? " today" : "") + (ds === calSel ? " sel" : "")
+      + '" data-d="' + ds + '">'
+      + '<div class="n">' + d.getDate() + '</div>'
+      + '<div class="m">' + ph[1] + '</div>'
+      + (sekki ? '<div class="s">' + sekki[2] + '</div>' : '')
+      + (memoDays.has(ds) ? '<div class="dot">●</div>' : '')
+      + '</div>';
+  }
+  $("calGrid").innerHTML = out;
+  document.querySelectorAll(".cal .day").forEach(el => {
+    el.onclick = () => { calSel = el.dataset.d; renderCal(); };
+  });
+  const sel = new Date(calSel + "T12:00:00");
+  const { age, ph } = phaseOf(sel);
+  const illum = Math.round((1 - Math.cos(2*Math.PI*age/29.530588853)) / 2 * 100);
+  $("calDetail").innerHTML = "<b>" + calSel + "　" + ph[1] + " " + ph[2]
+    + "</b>（月齢 " + age.toFixed(1) + "／明るさ約" + illum + "%／"
+    + sekkiOf(sel) + "）<br>" + ph[3];
+}
+$("calPrev").onclick = () => { calCursor.setMonth(calCursor.getMonth()-1); renderCal(); };
+$("calNext").onclick = () => { calCursor.setMonth(calCursor.getMonth()+1); renderCal(); };
+
 fetch("counts.json").then(r => r.ok ? r.json() : {}).then(c => { counts = c; renderProverb(); }).catch(()=>{});
-applyCustom(); renderMoon(); renderProverb(); renderMemo();
+applyCustom(); renderMoon(); renderCal(); renderProverb(); renderMemo();
 </script>
 </body>
 </html>
