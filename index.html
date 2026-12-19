@@ -338,23 +338,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="modal-box">
     <div class="modal-head"><span>設定</span><button id="modalClose" aria-label="閉じる">✕</button></div>
 
-  <div class="row">
-    
-    <label>好きな分野（今日のことわざに反映）
-      <select id="fav" style="width:auto">
-        <option>すべて</option><option>農事</option><option>天気</option>
-        <option>季節</option><option>植物</option><option>動物</option>
-        <option>月・暦</option><option>言い伝え</option>
-      </select>
-    </label>
-  </div>
+  
   <p class="small">畑日誌・ブックマーク・設定はすべてこの端末のブラウザ内（localStorage）にだけ保存され、サーバーには送られません。</p>
   <div class="row">
     <button id="exportBtn">全データを書き出し（JSON）</button>
     <label><button id="importBtn" type="button">全データを読み込み</button>
     <input id="importFile" type="file" accept="application/json" hidden></label>
   </div>
-  <p class="small">書き出しには、畑日誌・いいね・ブックマーク・訪問記録・テーマ色・好きな分野のすべてが含まれます。機種変更のときは、書き出したファイルを新しい端末で読み込んでください。</p>
+  <p class="small">書き出しには、畑日誌・いいね・ブックマーク・訪問記録・XP・図鑑のすべてが含まれます。機種変更のときは、書き出したファイルを新しい端末で読み込んでください。</p>
 
   </div>
 </div>
@@ -457,11 +448,7 @@ function hashStr(str){ let h = 2166136261;
   for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
   return h >>> 0; }
 let seed = hashStr(todayStr);
-function dailyProverbIdx(){
-  const pool = PROVERBS.map((p,i)=>i)
-    .filter(i => !db.fav || db.fav === "すべて" || PROVERBS[i][3] === db.fav);
-  return pool.length ? pool[seed % pool.length] : seed % PROVERBS.length;
-}
+function dailyProverbIdx(){ return seed % PROVERBS.length; }
 let pIdx = dailyProverbIdx();
 const esc = t => String(t).replace(/[&<>"']/g,
   c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -552,9 +539,6 @@ function renderMemo(){
   $("storageInfo").textContent = "記録 " + db.memo.length + " 件 ／ 保存容量 約" + bytes + " バイト";
 }
 function applyCustom(){
-  const favs = [...$("fav").options].map(o => o.value);
-  if (!favs.includes(db.fav)) db.fav = "すべて";
-  $("fav").value = db.fav;
 }
 function awardXp(key, n){ if (!db.xpDone[key]) { db.xpDone[key] = 1; db.xp = (db.xp||0) + n; } }
 $("likeBtn").onclick = () => { const id = PROVERBS[pIdx][0];
@@ -593,7 +577,6 @@ $("importFile").onchange = e => { const f = e.target.files[0]; if (!f) return;
     save(); applyCustom(); renderMoon(); renderLevel(); renderCal();
     renderMemo(); renderProverb(); renderZukan(); renderQuiz();
     alert("読み込みました。"); }); };
-$("fav").onchange = e => { db.fav = e.target.value; pIdx = dailyProverbIdx(); save(); renderProverb(); };
 
 
 /* ---- 月齢カレンダー ---- */
