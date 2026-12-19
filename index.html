@@ -421,6 +421,13 @@ header{position:relative}
 @media(max-width:1023px){
   .cal .day{height:60px;min-height:60px}
 }
+
+/* --- カレンダーは日付ピッカー --- */
+.diary-layout{grid-template-columns:1fr}
+.cal-box{max-width:420px}
+.cal .day{opacity:.55}
+.cal .day.has-record{opacity:1;font-weight:700}
+.cal .day.today,.cal .day.sel{opacity:1}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -483,23 +490,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <button data-tab="today" class="on">🌙 今日のページ</button>
   <button data-tab="proverb">📜 図鑑</button>
   <button data-tab="bookmark">☆ ブックマーク</button>
+  <button id="calOpen">📅 日付</button>
 </nav>
 
 <div class="tabpage" id="page-today">
 <div class="diary-layout">
-<aside class="diary-side">
-<section class="card">
-  <h2>月齢カレンダー</h2>
-  <div class="cal-head">
-    <button id="calPrev">‹ 前の月</button>
-    <div class="title" id="calTitle"></div>
-    <button id="calNext">次の月 ›</button>
-  </div>
-  <div class="cal" id="calGrid"></div>
-  <div id="calDetail"></div>
-  <p class="small" style="line-height:1.9"><span class="sp">満月</span>・<span class="sp">新月</span>は特別な日<br>金色は節気、赤字は祝日、●は日誌の日</p>
-</section>
-</aside>
+
 <div class="diary-main">
 
 <section class="card center wide">
@@ -615,6 +611,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
 
+
+
+<div id="calModal" hidden>
+  <div class="modal-backdrop" id="calBackdrop"></div>
+  <div class="modal-box cal-box">
+    <div class="modal-head"><span>日付を選ぶ</span>
+    <button id="calClose" aria-label="閉じる">✕</button></div>
+<section class="card">
+  <h2>月齢カレンダー</h2>
+  <div class="cal-head">
+    <button id="calPrev">‹ 前の月</button>
+    <div class="title" id="calTitle"></div>
+    <button id="calNext">次の月 ›</button>
+  </div>
+  <div class="cal" id="calGrid"></div>
+  <div id="calDetail"></div>
+  <p class="small" style="line-height:1.9"><span class="sp">満月</span>・<span class="sp">新月</span>は特別な日<br>金色は節気、赤字は祝日、●は日誌の日</p>
+</section>
+  </div>
+</div>
 
 <div id="settingsModal" hidden>
   <div class="modal-backdrop" id="modalBackdrop"></div>
@@ -984,7 +1000,7 @@ function renderCal(){
   }
   $("calGrid").innerHTML = out;
   document.querySelectorAll(".cal .day").forEach(el => {
-    el.onclick = () => { calSel = el.dataset.d; renderCal(); showDay(calSel); renderMemoPrompt(); };
+    el.onclick = () => { calSel = el.dataset.d; renderCal(); showDay(calSel); renderMemoPrompt(); $("calModal").hidden = true; };
   });
   const sel = new Date(calSel + "T12:00:00");
   const { age, ph } = phaseOf(sel);
@@ -1171,6 +1187,10 @@ document.querySelectorAll(".tabs button").forEach(btn => {
 
 
 /* ---- 設定モーダル ---- */
+
+$("calOpen").onclick = () => { $("calModal").hidden = false; renderCal(); };
+$("calClose").onclick = () => { $("calModal").hidden = true; };
+$("calBackdrop").onclick = () => { $("calModal").hidden = true; };
 $("gearBtn").onclick = () => { $("settingsModal").hidden = false; $("modalClose").focus(); };
 $("modalClose").onclick = () => { $("settingsModal").hidden = true; };
 $("modalBackdrop").onclick = () => { $("settingsModal").hidden = true; };
