@@ -613,14 +613,19 @@ function renderCal(){
   }
   $("calGrid").innerHTML = out;
   document.querySelectorAll(".cal .day").forEach(el => {
-    el.onclick = () => { calSel = el.dataset.d; renderCal(); showDay(calSel); window.scrollTo({top:0, behavior:"smooth"}); };
+    el.onclick = () => { calSel = el.dataset.d; renderCal(); showDay(calSel); };
   });
   const sel = new Date(calSel + "T12:00:00");
   const { age, ph } = phaseOf(sel);
   const illum = Math.round((1 - Math.cos(2*Math.PI*age/29.530588853)) / 2 * 100);
-  $("calDetail").innerHTML = "<b>" + calSel + "　" + ph[1] + " " + ph[2]
+  const daySeed2 = [...calSel].reduce((a,c)=>a+c.charCodeAt(0),0);
+  $("calDetail").innerHTML = "<b>" + sel.getFullYear() + "年" + (sel.getMonth()+1)
+    + "月" + sel.getDate() + "日（" + "日月火水木金土"[sel.getDay()] + "）　"
+    + ph[1] + " " + ph[2]
     + "</b>（月齢 " + age.toFixed(1) + "／明るさ約" + illum + "%／"
-    + sekkiOf(sel) + "）<br>" + ph[3];
+    + sekkiOf(sel) + "）<br>" + ph[3]
+    + "<br>ラッキー作物は「" + LUCKY[daySeed2 % LUCKY.length] + "」。"
+    + (calSel === todayStr ? "" : "<br><span class='small'>上の月の表示もこの日に切り替わっています。「今日に戻る」で戻せます。</span>");
 }
 
 /* ---- カレンダー選択日をヒーローに反映 ---- */
