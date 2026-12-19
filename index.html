@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>月の畑 — ふわの月齢農占い</title>
+<meta property="og:title" content="月の畑 — ふわの月齢農占い">
+<meta property="og:description" content="月齢とことわざの日替わりページ。今日の月の巡りと、昔の人の知恵をひとつ。">
+<meta property="og:type" content="website">
 <meta name="description" content="月齢とことわざの日替わりページ。今日の月の巡りと、昔の人の知恵をひとつ。">
 <style>
 :root{
@@ -110,6 +113,14 @@ label{font-size:14px}
   font-weight:700}
 .tabpage{display:contents}
 .tabpage[hidden]{display:none}
+
+.week{display:flex;justify-content:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.week .d{text-align:center;font-size:11px;color:var(--sub)}
+.week .d .m{font-size:22px}
+.week .d.today{color:var(--accent);font-weight:700}
+.del{border:none;background:none;color:var(--sub);padding:2px 8px;font-size:13px}
+.del:hover{color:#e88}
+.bm-item{cursor:pointer}
 footer{text-align:center;color:var(--sub);font-size:12px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -146,6 +157,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p class="small" id="moonDetail"></p>
   <p id="fortune"></p>
   <p class="small"><span id="sekki"></span> ／ <span id="streak"></span></p>
+  <p id="luckStars" style="font-size:20px;letter-spacing:.3em;color:var(--accent)"></p>
+  <p class="small" id="countdown"></p>
+  <div class="week" id="weekStrip"></div>
+</section>
+
+<section class="card hero">
+  <h2>季節の農作業</h2>
+  <p id="seasonWork"></p>
+  <p class="small" id="seasonNote"></p>
 </section>
 
 
@@ -269,6 +289,35 @@ function sekkiOf(d){
   return cur;
 }
 
+
+/* ---- 季節の農作業（二十四節気ごと） ---- */
+const SEASON_WORK = {
+  "小寒":"寒さが本格化する頃。土が凍る前に、堆肥の切り返しと道具の手入れを。",
+  "大寒":"一年で最も寒い頃。春の種まき計画と、種の在庫確認に向く時期。",
+  "立春":"暦の上では春。苗床の準備と、早まき野菜の種まきが始まる。",
+  "雨水":"雪が雨に変わる頃。土が潤い、春作の畝づくりに取りかかれる。",
+  "啓蟄":"虫が動き出す頃。雑草も芽吹くので、早めの草取りが効く。",
+  "春分":"昼と夜が同じ長さ。多くの野菜の種まき適期がここから始まる。",
+  "清明":"清く明るい季節。苗の定植と、霜の心配が薄れる頃の植え付けに。",
+  "穀雨":"穀物を潤す雨の頃。夏野菜の定植が本格化する。",
+  "立夏":"夏の始まり。さつまいもや生姜など、暖かさを好む作物の植え付けどき。",
+  "小満":"草木が茂る頃。追肥と、伸び始めた雑草への早めの対処を。",
+  "芒種":"芒のある穀物の種まきどき。梅雨入り前の作業を済ませておく。",
+  "夏至":"一年で最も昼が長い。日照を活かす作物はここから一気に育つ。",
+  "小暑":"暑さが増す頃。水切れに注意し、マルチで土の乾燥を防ぐ。",
+  "大暑":"最も暑い頃。朝夕の涼しい時間に作業し、無理をしない。",
+  "立秋":"暦の上では秋。秋作の種まき準備と、夏野菜の収穫が続く。",
+  "処暑":"暑さが和らぐ頃。秋野菜の種まきが本格化する。",
+  "白露":"露が白く見える頃。朝晩の冷え込みで、作物の味が乗り始める。",
+  "秋分":"昼と夜が同じ長さ。秋作の定植と、冬に向けた土づくりを。",
+  "寒露":"冷たい露の頃。根菜が太り、収穫の喜びが増える時期。",
+  "霜降":"霜が降り始める頃。寒さに弱い作物は収穫や保護の備えを。",
+  "立冬":"冬の始まり。越冬作物の寒さ対策と、土の冬支度を。",
+  "小雪":"雪がちらつく頃。保存食づくりと、来春の計画に向く時期。",
+  "大雪":"雪が本格化する頃。畑は休ませ、記録と振り返りの時間を。",
+  "冬至":"一年で最も昼が短い。ここから日が長くなり、春への備えが始まる。"
+};
+
 /* ---- ことわざ（Notebook収集後はここを差し替え・追加） ---- */
 const PROVERBS = [
   ["p01","上農は草を見ずして草を取る","雑草が生える前に手を打つのが上手い農家、という教え。"],
@@ -277,7 +326,18 @@ const PROVERBS = [
   ["p04","土用に耕せば草が絶える","土用の暑さで耕すと雑草が抑えられる、という観察に基づく知恵。"],
   ["p05","彼岸過ぎての麦の肥","時期を過ぎた手入れは効かない。タイミングが全て。"],
   ["p06","朝焼けは雨、夕焼けは晴れ","天気のことわざ。空の色で翌日を読む昔の知恵。"],
-  ["p07","石の上にも三年","続けること自体の力。記録も同じ。"]
+  ["p07","石の上にも三年","続けること自体の力。記録も同じ。"],
+  ["p08","蒔かぬ種は生えぬ","何もしなければ何も始まらない、という当たり前で大事な教え。"],
+  ["p09","実るほど頭を垂れる稲穂かな","実りが多いほど謙虚になる、という人のあり方のたとえ。"],
+  ["p10","燕が低く飛ぶと雨","湿気で虫が低く飛び、それを追う燕も低くなるという天気の言い伝え。"],
+  ["p11","蛙が鳴くと雨","雨の前触れとして語られる生き物の知恵。"],
+  ["p12","猫が顔を洗うと雨","湿気を感じて顔を洗う、という天気予報の言い伝え。"],
+  ["p13","朝蜘蛛は縁起がいい","朝の蜘蛛は殺すな、という昔の人の感覚。"],
+  ["p14","冬至に柚子湯に入ると風邪をひかない","季節の節目に体を温める暮らしの知恵。"],
+  ["p15","雨垂れ石を穿つ","小さな積み重ねが固いものを変える。土づくりも同じ。"],
+  ["p16","急がば回れ","近道より確実な道。畑仕事にも通じる。"],
+  ["p17","秋茄子は嫁に食わすな","美味しいから独り占めしたい、とも、体を冷やすから心配して、とも言われる。"],
+  ["p18","柿が赤くなると医者が青くなる","柿の栄養と、秋の健康を結びつけた言い伝え。"]
 ];
 
 const $ = id => document.getElementById(id);
@@ -299,7 +359,24 @@ function renderMoon(){
   if (!db.visits.includes(todayStr)) { db.visits.push(todayStr); save(); }
   let streak = 0, d = new Date(today);
   while (db.visits.includes(d.toISOString().slice(0,10))) { streak++; d.setDate(d.getDate()-1); }
-  $("streak").textContent = "連続訪問 " + streak + " 日目";
+  $("streak").textContent = "🔥 連続訪問 " + streak + " 日目";
+  const stars = 1 + (seed % 5);
+  $("luckStars").textContent = "農運 " + "★".repeat(stars) + "☆".repeat(5-stars);
+  const toFull = (14.77 - age + 29.53) % 29.53;
+  const toNew = (29.53 - age) % 29.53;
+  $("countdown").textContent = "次の満月まで約" + Math.ceil(toFull)
+    + "日 ／ 次の新月まで約" + Math.ceil(toNew) + "日";
+  let strip = "";
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate()+i);
+    const p = PHASES.find(x => moonAge(d) < x[0]) || PHASES[PHASES.length-1];
+    strip += '<div class="d' + (i===0 ? " today" : "") + '"><div class="m">'
+      + p[1] + '</div>' + (i===0 ? "今日" : (d.getMonth()+1)+"/"+d.getDate()) + '</div>';
+  }
+  $("weekStrip").innerHTML = strip;
+  const sk = sekkiOf(today);
+  $("seasonWork").textContent = sk + " — " + (SEASON_WORK[sk] || "");
+  $("seasonNote").textContent = "二十四節気は目安の日付で表示しています。地域の気候に合わせて読み替えてください。";
 }
 function renderProverb(){
   const [id, text, note] = PROVERBS[pIdx];
@@ -311,11 +388,28 @@ function renderProverb(){
   $("likeBtn").classList.toggle("on", !!db.like[id]);
   $("bmBtn").classList.toggle("on", !!db.bm[id]);
   $("bmList").innerHTML = PROVERBS.filter(p => db.bm[p[0]])
-    .map(p => "<li>「" + p[1] + "」</li>").join("") || "<li class='small'>まだありません</li>";
+    .map(p => '<li class="bm-item" data-id="' + p[0] + '">「' + p[1]
+      + '」<button class="del" data-del-bm="' + p[0] + '">外す</button></li>').join("")
+    || "<li class='small'>まだありません。気に入ったことわざをブックマークすると、ここに貯まります。</li>";
+  document.querySelectorAll(".bm-item").forEach(el => {
+    el.onclick = e => {
+      if (e.target.dataset.delBm) return;
+      pIdx = PROVERBS.findIndex(p => p[0] === el.dataset.id);
+      renderProverb();
+    };
+  });
+  document.querySelectorAll("[data-del-bm]").forEach(el => {
+    el.onclick = () => { db.bm[el.dataset.delBm] = 0; save(); renderProverb(); };
+  });
 }
 function renderMemo(){
-  $("memoList").innerHTML = db.memo.slice().reverse()
-    .map(m => "<li><b>" + m[0] + "</b> " + (m[1] ? "「"+m[1]+"」 " : "") + m[2] + "</li>").join("");
+  $("memoList").innerHTML = db.memo.map((m,i) => [m,i]).reverse()
+    .map(([m,i]) => "<li><b>" + m[0] + "</b> " + (m[1] ? "「"+m[1]+"」 " : "") + m[2]
+      + '<button class="del" data-del-memo="' + i + '">削除</button></li>').join("")
+    || "<li class='small'>まだメモがありません。今日の気づきをひとつ残してみてください。</li>";
+  document.querySelectorAll("[data-del-memo]").forEach(el => {
+    el.onclick = () => { db.memo.splice(+el.dataset.delMemo, 1); save(); renderMemo(); renderCal(); };
+  });
   const bytes = new Blob([localStorage.getItem(KEY) || ""]).size;
   $("storageInfo").textContent = "記録 " + db.memo.length + " 件 ／ 保存容量 約" + bytes + " バイト";
 }
