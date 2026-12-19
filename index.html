@@ -220,6 +220,14 @@ h1{font-size:44px}
   .banner-title h1{font-size:34px}
   .banner-title .sub{font-size:12.5px}
 }
+
+.cal .day{min-height:44px;padding:4px 1px 3px;border-radius:8px}
+.cal .day .n{font-size:12.5px}
+.cal .day .m{font-size:13px;line-height:1.2}
+.cal .day .s{font-size:9.5px}
+.cal .day .h{font-size:9px;color:#ff9d9d;line-height:1.2}
+.cal .day.holiday .n,.cal .day.sun .n{color:#ff9d9d}
+.hol-name{color:#ff9d9d;font-weight:700}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -666,6 +674,51 @@ $("importFile").onchange = e => { const f = e.target.files[0]; if (!f) return;
     alert("読み込みました。"); }); };
 
 
+
+/* ---- 日本の祝日 ---- */
+function jpHolidays(year){
+  const map = {};
+  const add = (m,d,name) => { map[year+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0")] = name; };
+  const nthMonday = (m,n) => { const f = new Date(year,m-1,1);
+    return 1 + ((8 - f.getDay()) % 7) + (n-1)*7; };
+  add(1,1,"元日"); add(1,nthMonday(1,2),"成人の日"); add(2,11,"建国記念の日");
+  add(2,23,"天皇誕生日");
+  const shunbun = Math.floor(20.8431 + 0.242194*(year-1980) - Math.floor((year-1980)/4));
+  add(3,shunbun,"春分の日");
+  add(4,29,"昭和の日"); add(5,3,"憲法記念日"); add(5,4,"みどりの日");
+  add(5,5,"こどもの日"); add(7,nthMonday(7,3),"海の日"); add(8,11,"山の日");
+  add(9,nthMonday(9,3),"敬老の日");
+  const shubun = Math.floor(23.2488 + 0.242194*(year-1980) - Math.floor((year-1980)/4));
+  add(9,shubun,"秋分の日");
+  add(10,nthMonday(10,2),"スポーツの日"); add(11,3,"文化の日");
+  add(11,23,"勤労感謝の日");
+  // 国民の休日（祝日に挟まれた平日）
+  const keys = Object.keys(map).sort();
+  for (const k of keys) {
+    const d = new Date(k+"T12:00:00"); d.setDate(d.getDate()+2);
+    const k2 = localStr(d);
+    const mid = new Date(k+"T12:00:00"); mid.setDate(mid.getDate()+1);
+    const km = localStr(mid);
+    if (map[k2] && !map[km] && mid.getDay() !== 0) map[km] = "国民の休日";
+  }
+  // 振替休日（日曜と重なった祝日の翌平日）
+  for (const k of Object.keys(map)) {
+    const d = new Date(k+"T12:00:00");
+    if (d.getDay() === 0) {
+      let n = new Date(d); n.setDate(n.getDate()+1);
+      while (map[localStr(n)]) n.setDate(n.getDate()+1);
+      map[localStr(n)] = "振替休日";
+    }
+  }
+  return map;
+}
+let holidayCache = {};
+function holidayOf(ds){
+  const y = +ds.slice(0,4);
+  if (!holidayCache[y]) holidayCache[y] = jpHolidays(y);
+  return holidayCache[y][ds] || "";
+}
+
 /* ---- 月齢カレンダー ---- */
 let calCursor = new Date(today.getFullYear(), today.getMonth(), 1);
 let calSel = todayStr;
@@ -686,13 +739,16 @@ function renderCal(){
     const ds = localStr(d);
     const { ph } = phaseOf(d);
     const sekki = SEKKI.find(([sm,sd]) => sm === d.getMonth()+1 && sd === d.getDate());
+    const hol = holidayOf(ds);
     out += '<button class="day cal-day' + (d.getMonth() !== m ? " out" : "")
+      + (hol ? " holiday" : "") + (d.getDay() === 0 ? " sun" : "")
       + (ds === todayStr ? " today" : "") + (ds === calSel ? " sel" : "")
       + '" data-d="' + ds + '" aria-label="' + (d.getMonth()+1) + '月' + d.getDate()
       + '日 ' + ph[2] + '">'
       + '<div class="n">' + d.getDate() + '</div>'
       + '<div class="m">' + ph[1] + '</div>'
       + (sekki ? '<div class="s">' + sekki[2] + '</div>' : '')
+      + (hol ? '<div class="h">' + hol.replace("の日","").replace("記念","") + '</div>' : '')
       + (memoDays.has(ds) ? '<div class="dot">●</div>' : '')
       + '</button>';
   }
@@ -707,6 +763,7 @@ function renderCal(){
   $("calDetail").innerHTML = "<b>" + sel.getFullYear() + "年" + (sel.getMonth()+1)
     + "月" + sel.getDate() + "日（" + "日月火水木金土"[sel.getDay()] + "）</b>　"
     + ph[1] + " " + ph[2] + "（月齢 " + age.toFixed(1) + "）"
+    + (holidayOf(calSel) ? "　<span class='hol-name'>" + holidayOf(calSel) + "</span>" : "")
     + "　農運 " + "★".repeat(luck3.score)
     + (calSel === todayStr ? "" : "　<span class='small'>左の月の表示もこの日になっています</span>");
 }
