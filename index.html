@@ -352,6 +352,20 @@ header{position:relative}
 .memo-date{border:none;background:none;color:var(--accent);font-weight:700;
   padding:2px 4px;cursor:pointer}
 .memo-date:hover{text-decoration:underline}
+
+/* --- デスクトップは1画面固定 --- */
+@media(min-width:1024px){
+  main{height:100vh;overflow:hidden;padding:14px 24px 18px;
+    display:flex;flex-direction:column}
+  .banner svg{height:104px}
+  header{margin-bottom:6px}
+  .tabs{margin:4px 0 10px}
+  #page-today{flex:1;min-height:0}
+  .diary-layout{height:100%}
+  .diary-side{position:static;overflow-y:auto;min-height:0}
+  .diary-main{overflow-y:auto;min-height:0;padding-right:4px}
+  footer{display:none}
+}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
