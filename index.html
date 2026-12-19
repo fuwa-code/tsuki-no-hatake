@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月の畑 — ふわの月齢農占い（試作v2）</title>
+<style>
+:root{--accent:#7a5c2e;--bg:#fbf7ee;--card:#fff;--ink:#2b2418}
+body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:8px 0 2px}.sub{opacity:.7;margin:0 0 18px}
+.card{background:var(--card);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.moon{font-size:72px;line-height:1;text-align:center}
+.center{text-align:center}.big{font-size:20px;font-weight:700}
+button{border:1px solid #ddd;background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+input,select,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{font-size:13px;opacity:.75}
+li{margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>🌙 月の畑</h1>
+<p class="sub">ふわの月齢農占い（試作v2・未公開）</p>
+
+<section class="card center">
+  <div class="moon" id="moonIcon">🌙</div>
+  <div class="big" id="moonTitle"></div>
+  <p id="moonDetail"></p>
+  <p id="fortune"></p>
+  <p class="small" id="sekki"></p>
+  <p class="small" id="streak"></p>
+</section>
+
+<section class="card">
+  <h2>今日のことわざ</h2>
+  <p class="big" id="proverb"></p>
+  <p id="proverbNote"></p>
+  <div class="row">
+    <button id="likeBtn">♡ いいね <span id="likeCount"></span></button>
+    <button id="bmBtn">☆ ブックマーク <span id="bmCount"></span></button>
+    <button id="nextBtn">別のことわざ</button>
+  </div>
+  <p class="small">いいね／ブックマークはこの端末に保存されます。みんなの集計は、公開後に集計JSON（counts.json）から読み込む想定です。</p>
+  <h3>ブックマーク一覧</h3>
+  <ul id="bmList"></ul>
+</section>
+
+<section class="card">
+  <h2>あなたのメモ</h2>
+  <input id="memoTitle" placeholder="タイトル（任意）">
+  <textarea id="memoBody" rows="3" placeholder="今日の気づき、思いつき、記録…"></textarea>
+  <div class="row">
+    <button id="addMemo">記録する</button>
+    <button id="exportBtn">書き出し（JSON）</button>
+    <label><button id="importBtn" type="button">読み込み</button>
+    <input id="importFile" type="file" accept="application/json" hidden></label>
+  </div>
+  <p class="small" id="storageInfo"></p>
+  <ul id="memoList"></ul>
+</section>
+
+<section class="card">
+  <h2>カスタマイズ</h2>
+  <label>テーマ色 <input id="theme" type="color" value="#7a5c2e"></label>
+  <label>好きな分野
+    <select id="fav">
+      <option>栽培</option><option>暦・占い</option><option>料理・保存</option>
+      <option>お金</option><option>AI・副業</option><option>暮らし</option>
+    </select>
+  </label>
+  <p class="small">設定・メモ・ブックマークはすべてこの端末のブラウザ内（localStorage）にだけ保存され、サーバーには送られません。</p>
+</section>
+</main>
+
+<script>
+"use strict";
+/* GA4: 測定IDを設定すると gtag を読み込み、いいね/ブックマークを
+   カスタムイベント（like / bookmark、item_id付き）で送る。未設定なら何も送らない。 */
+const GA_MEASUREMENT_ID = "";
+if (GA_MEASUREMENT_ID) {
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_MEASUREMENT_ID;
+  document.head.appendChild(s);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){ dataLayer.push(arguments); };
+  gtag("js", new Date()); gtag("config", GA_MEASUREMENT_ID);
+}
+function track(name, itemId){
+  if (window.gtag) gtag("event", name, { item_id: itemId });
+}
+
+/* ---- コンパクト保存: 短いキー、メモは配列 [日付,タイトル,本文] ---- */
+const KEY = "tsuki-v2";
+const store = {
+  load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } },
+  save(d){ localStorage.setItem(KEY, JSON.stringify(d)); }
+};
+let db = Object.assign({like:{}, bm:{}, memo:[], visits:[], theme:"#7a5c2e", fav:"栽培"}, store.load());
+const save = () => store.save(db);
+
+/* ---- 月齢計算（既知の新月 2000-01-06 18:14 UTC から） ---- */
+function moonAge(date){
+  const synodic = 29.530588853;
+  const known = Date.UTC(2000,0,6,18,14) / 86400000;
+  const days = date.getTime() / 86400000 - known;
+  return ((days % synodic) + synodic) % synodic;
+}
+const PHASES = [
+  [1.8,"🌑","新月","種まきの計画を立てる日。土を休ませ、次に植えるものを決めるのに向くと言われます。"],
+  [5.5,"🌒","三日月〜上弦前","新月から満月へ向かう時期は、葉物の種まきに向くという言い伝えがあります。"],
+  [9.2,"🌓","上弦の月","満月2〜3日前の種まきで発芽が良いという報告もあります。葉物・果菜の種まきどき。"],
+  [12.9,"🌔","満月前","勢いが増す時期。定植や追肥など、育ちを後押しする作業に。"],
+  [16.6,"🌕","満月","満月周辺の草刈りは雑草の再生力を落とすという観察事例があります。"],
+  [20.3,"🌖","満月〜下弦前","満月から新月へ向かう時期は、根菜の種まきに向くという言い伝えがあります。"],
+  [24.0,"🌗","下弦の月","収穫・保存・片付けに向く時期。根菜の収穫や土づくりの準備に。"],
+  [27.7,"🌘","下弦〜新月前","休ませる時期。道具の手入れや次の計画づくりに。"],
+  [29.6,"🌑","新月前","静かに備える日。無理に動かず、観察と記録を。"]
+];
+const LUCKY = ["ホウレンソウ","ニラ","ニンニク","さつまいも","生姜","大葉","キウイ","えん麦","赤紫蘇","白セージ"];
+const SEKKI = [[1,5,"小寒"],[1,20,"大寒"],[2,4,"立春"],[2,19,"雨水"],[3,5,"啓蟄"],[3,20,"春分"],[4,4,"清明"],[4,20,"穀雨"],[5,5,"立夏"],[5,21,"小満"],[6,5,"芒種"],[6,21,"夏至"],[7,7,"小暑"],[7,22,"大暑"],[8,7,"立秋"],[8,23,"処暑"],[9,7,"白露"],[9,23,"秋分"],[10,8,"寒露"],[10,23,"霜降"],[11,7,"立冬"],[11,22,"小雪"],[12,7,"大雪"],[12,22,"冬至"]];
+function sekkiOf(d){
+  let cur = "冬至";
+  for (const [m,day,name] of SEKKI)
+    if (d.getMonth()+1 > m || (d.getMonth()+1 === m && d.getDate() >= day)) cur = name;
+  return cur;
+}
+
+/* ---- ことわざ（Notebook収集後はここを差し替え・追加） ---- */
+const PROVERBS = [
+  ["p01","上農は草を見ずして草を取る","雑草が生える前に手を打つのが上手い農家、という教え。"],
+  ["p02","庭の雑草を見れば、その家に住む人の体調がわかる","身の回りの荒れ具合は暮らしの写し鏡、という言い伝え。"],
+  ["p03","苗半作","苗の出来で作物の半分が決まる。最初の一手が大事。"],
+  ["p04","土用に耕せば草が絶える","土用の暑さで耕すと雑草が抑えられる、という観察に基づく知恵。"],
+  ["p05","彼岸過ぎての麦の肥","時期を過ぎた手入れは効かない。タイミングが全て。"],
+  ["p06","朝焼けは雨、夕焼けは晴れ","天気のことわざ。空の色で翌日を読む昔の知恵。"],
+  ["p07","石の上にも三年","続けること自体の力。記録も同じ。"]
+];
+
+const $ = id => document.getElementById(id);
+const today = new Date();
+const todayStr = today.toISOString().slice(0,10);
+let seed = [...todayStr].reduce((a,c)=>a+c.charCodeAt(0),0);
+let pIdx = seed % PROVERBS.length;
+let counts = {}; /* 公開後 counts.json = {"p01":{"like":12,"bm":3},...} を読む */
+
+function renderMoon(){
+  const age = moonAge(today);
+  const illum = Math.round((1 - Math.cos(2*Math.PI*age/29.530588853)) / 2 * 100);
+  const ph = PHASES.find(p => age < p[0]) || PHASES[PHASES.length-1];
+  $("moonIcon").textContent = ph[1];
+  $("moonTitle").textContent = ph[2] + "（月齢 " + age.toFixed(1) + "）";
+  $("moonDetail").textContent = "月の明るさ 約" + illum + "% ／ " + todayStr;
+  $("fortune").textContent = ph[3] + " 今日のラッキー作物は「" + LUCKY[seed % LUCKY.length] + "」。";
+  $("sekki").textContent = "二十四節気（目安）: " + sekkiOf(today);
+  if (!db.visits.includes(todayStr)) { db.visits.push(todayStr); save(); }
+  let streak = 0, d = new Date(today);
+  while (db.visits.includes(d.toISOString().slice(0,10))) { streak++; d.setDate(d.getDate()-1); }
+  $("streak").textContent = "連続訪問 " + streak + " 日目";
+}
+function renderProverb(){
+  const [id, text, note] = PROVERBS[pIdx];
+  $("proverb").textContent = "「" + text + "」";
+  $("proverbNote").textContent = note;
+  const c = counts[id] || {};
+  $("likeCount").textContent = (c.like || 0) + (db.like[id] ? 1 : 0) || "";
+  $("bmCount").textContent = (c.bm || 0) + (db.bm[id] ? 1 : 0) || "";
+  $("likeBtn").classList.toggle("on", !!db.like[id]);
+  $("bmBtn").classList.toggle("on", !!db.bm[id]);
+  $("bmList").innerHTML = PROVERBS.filter(p => db.bm[p[0]])
+    .map(p => "<li>「" + p[1] + "」</li>").join("") || "<li class='small'>まだありません</li>";
+}
+function renderMemo(){
+  $("memoList").innerHTML = db.memo.slice().reverse()
+    .map(m => "<li><b>" + m[0] + "</b> " + (m[1] ? "「"+m[1]+"」 " : "") + m[2] + "</li>").join("");
+  const bytes = new Blob([localStorage.getItem(KEY) || ""]).size;
+  $("storageInfo").textContent = "記録 " + db.memo.length + " 件 ／ 保存容量 約" + bytes + " バイト";
+}
+function applyCustom(){
+  document.documentElement.style.setProperty("--accent", db.theme);
+  $("theme").value = db.theme; $("fav").value = db.fav;
+}
+$("likeBtn").onclick = () => { const id = PROVERBS[pIdx][0];
+  db.like[id] = db.like[id] ? 0 : 1; if (db.like[id]) track("like", id); save(); renderProverb(); };
+$("bmBtn").onclick = () => { const id = PROVERBS[pIdx][0];
+  db.bm[id] = db.bm[id] ? 0 : 1; if (db.bm[id]) track("bookmark", id); save(); renderProverb(); };
+$("nextBtn").onclick = () => { pIdx = (pIdx + 1) % PROVERBS.length; renderProverb(); };
+$("addMemo").onclick = () => { const b = $("memoBody").value.trim(); if (!b) return;
+  db.memo.push([todayStr, $("memoTitle").value.trim(), b]); save();
+  $("memoTitle").value = ""; $("memoBody").value = ""; renderMemo(); };
+$("exportBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify(db)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "tsuki-no-hatake-" + todayStr + ".json"; a.click(); };
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = e => { const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { const d = JSON.parse(t);
+    const seen = new Set(db.memo.map(m => m.join("|")));
+    (d.memo || []).forEach(m => { if (!seen.has(m.join("|"))) db.memo.push(m); });
+    Object.assign(db.like, d.like || {}); Object.assign(db.bm, d.bm || {});
+    save(); renderMemo(); renderProverb(); }); };
+$("theme").oninput = e => { db.theme = e.target.value; save(); applyCustom(); };
+$("fav").onchange = e => { db.fav = e.target.value; save(); };
+
+fetch("counts.json").then(r => r.ok ? r.json() : {}).then(c => { counts = c; renderProverb(); }).catch(()=>{});
+applyCustom(); renderMoon(); renderProverb(); renderMemo();
+</script>
+</body>
+</html>
