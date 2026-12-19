@@ -194,7 +194,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <nav class="tabs" aria-label="ページ切替">
   <button data-tab="today" class="on">🌙 今日</button>
-  <button data-tab="calendar">📅 カレンダー</button>
   <button data-tab="proverb">📜 図鑑</button>
   <button data-tab="bookmark">☆ ブックマーク</button>
   <button data-tab="memo">✏️ 畑日誌</button>
@@ -262,20 +261,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
 </div>
-<div class="tabpage" id="page-calendar" hidden>
-<section class="card hero">
-  <h2>月齢カレンダー</h2>
-  <div class="cal-head">
-    <button id="calPrev">‹ 前の月</button>
-    <div class="title" id="calTitle"></div>
-    <button id="calNext">次の月 ›</button>
-  </div>
-  <div class="cal" id="calGrid"></div>
-  <div id="calDetail"></div>
-  <p class="small">日付を押すと、その日の月齢と占いが見られます。●は畑日誌を残した日です。</p>
-</section>
-
-</div>
 <div class="tabpage" id="page-proverb" hidden>
 
 
@@ -296,6 +281,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </section>
 </div>
 <div class="tabpage" id="page-memo" hidden>
+<section class="card hero">
+  <h2>月齢カレンダー</h2>
+  <div class="cal-head">
+    <button id="calPrev">‹ 前の月</button>
+    <div class="title" id="calTitle"></div>
+    <button id="calNext">次の月 ›</button>
+  </div>
+  <div class="cal" id="calGrid"></div>
+  <div id="calDetail"></div>
+  <p class="small">日付を押すと、その日の月齢と占いが見られます。●は畑日誌を残した日です。</p>
+</section>
+
 <section class="card">
   <h2>今日の畑日誌</h2>
   <p class="small" id="memoPrompt"></p>
