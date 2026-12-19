@@ -169,6 +169,21 @@ header{position:relative}
 .stamp.got .m{filter:none;opacity:1}
 .stamp.got{color:var(--accent)}
 .level-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+
+@media(max-width:859px){
+  main{padding:22px 12px 44px}
+  .card{padding:16px 14px;margin:8px 0}
+  .moon{width:104px;height:104px;font-size:66px}
+  h1{font-size:32px}
+  .cal .day{min-height:46px;padding:4px 1px 3px}
+  .cal .day .m{font-size:14px}
+  .proverb-text{font-size:19px}
+}
+@media(min-width:700px) and (max-width:859px){
+  main{grid-template-columns:1fr 1fr;column-gap:14px}
+  header,footer,.tabs{grid-column:1/-1}
+  .hero{grid-column:1/-1}
+}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -200,7 +215,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </nav>
 
 <div class="tabpage" id="page-today">
-<section class="card center hero">
+<section class="card center">
   <div class="moon-wrap"><div class="moon" id="moonIcon">🌙</div></div>
   <div class="big" id="moonTitle"></div>
   <p class="small" id="moonDetail"></p>
@@ -216,7 +231,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </section>
 
-<section class="card hero">
+<section class="card">
   <h2>月齢カレンダー</h2>
   <div class="cal-head">
     <button id="calPrev">‹ 前の月</button>
@@ -228,16 +243,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p class="small">日付を押すと、その日の月齢と占いが見られます。●は畑日誌を残した日です。</p>
 </section>
 
-<section class="card">
-  <div class="level-row">
-    <div><span class="big" id="levelTitle"></span>
-    <span class="small" id="xpInfo"></span></div>
-    <div class="small" id="titleBadge"></div>
-  </div>
-  <div class="progress"><div id="xpBar" style="width:0%"></div></div>
-  <h3 style="margin-top:14px">月のスタンプカード（訪問した日の月の形が貯まります）</h3>
-  <div class="stamps" id="stampCard"></div>
-</section>
+
 
 <section class="card">
   <h2>今日のことわざ</h2>
@@ -270,6 +276,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <h2>季節の農作業</h2>
   <p id="seasonWork"></p>
   <p class="small" id="seasonNote"></p>
+</section>
+
+<section class="card">
+  <div class="level-row">
+    <div><span class="big" id="levelTitle"></span>
+    <span class="small" id="xpInfo"></span></div>
+    <div class="small" id="titleBadge"></div>
+  </div>
+  <div class="progress"><div id="xpBar" style="width:0%"></div></div>
+  <h3 style="margin-top:14px">月のスタンプカード（訪問した日の月の形が貯まります）</h3>
+  <div class="stamps" id="stampCard"></div>
 </section>
 
 
