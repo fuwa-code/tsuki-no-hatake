@@ -235,6 +235,12 @@ h1{font-size:44px}
 .cal .day{height:54px;min-height:54px;overflow:hidden}
 #calDetail{min-height:3.4em}
 .cal-head .title{font-size:17px}
+
+.cal-fold{grid-column:1/-1}
+.cal-fold summary{cursor:pointer;color:var(--accent);font-size:15px;
+  letter-spacing:.08em;list-style:none;padding:4px 0}
+.cal-fold summary::-webkit-details-marker{display:none}
+.cal-fold[open] summary{margin-bottom:12px}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
@@ -364,8 +370,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="stamps" id="stampCard"></div>
 </section>
 
-<section class="card">
-  <h2>月齢カレンダー</h2>
+<details class="card cal-fold">
+  <summary>📅 月齢カレンダー（日付を選んでその日の月を見る）</summary>
   <div class="cal-head">
     <button id="calPrev">‹ 前の月</button>
     <div class="title" id="calTitle"></div>
@@ -374,7 +380,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="cal" id="calGrid"></div>
   <div id="calDetail"></div>
   <p class="small">日付を押すと、その日の月齢・農運・ラッキー作物が見られます。<span class="sp">満月</span>・<span class="sp">新月</span>は特別な日、金色の文字は二十四節気、赤字は祝日、●は畑日誌を残した日です。</p>
-</section>
+</details>
 
 
 </div>
