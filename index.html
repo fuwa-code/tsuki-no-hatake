@@ -995,6 +995,7 @@ function holidayOf(ds){
 /* ---- 月齢カレンダー ---- */
 let calCursor = new Date(today.getFullYear(), today.getMonth(), 1);
 let calSel = todayStr;
+let calBrowse = todayStr; /* ポップアップ内で確認中の日（確定前） */
 function phaseOf(date){
   const age = moonAge(date);
   return { age, ph: PHASES.find(p => age < p[0]) || PHASES[PHASES.length-1] };
@@ -1025,7 +1026,7 @@ function renderCal(){
     out += '<button class="day cal-day' + (d.getMonth() !== m ? " out" : "")
       + (hol ? " holiday" : "") + (d.getDay() === 0 ? " sun" : "")
       + (memoDays.has(ds) ? " has-record" : "")
-      + (ds === todayStr ? " today" : "") + (ds === calSel ? " sel" : "")
+      + (ds === todayStr ? " today" : "") + (ds === calBrowse ? " sel" : "")
       + '" data-d="' + ds + '" aria-label="' + (d.getMonth()+1) + '月' + d.getDate()
       + '日 ' + ph[2] + '">'
       + '<div class="n">' + d.getDate() + '</div>'
@@ -1038,19 +1039,19 @@ function renderCal(){
   }
   $("calGrid").innerHTML = out;
   document.querySelectorAll(".cal .day").forEach(el => {
-    el.onclick = () => { calSel = el.dataset.d; renderCal(); showDay(calSel); renderMemoPrompt(); };
+    el.onclick = () => { calBrowse = el.dataset.d; renderCal(); };
   });
-  const sel = new Date(calSel + "T12:00:00");
+  const sel = new Date(calBrowse + "T12:00:00");
   const { age, ph } = phaseOf(sel);
   const illum = Math.round((1 - Math.cos(2*Math.PI*age/29.530588853)) / 2 * 100);
   const luck3 = farmLuck(sel);
   $("calDetail").innerHTML = "<b>" + sel.getFullYear() + "年" + (sel.getMonth()+1)
     + "月" + sel.getDate() + "日（" + "日月火水木金土"[sel.getDay()] + "）</b><br>"
     + ph[1] + " " + ph[2] + "（月齢 " + age.toFixed(1) + "）"
-    + (holidayOf(calSel) ? "　<span class='hol-name'>" + holidayOf(calSel) + "</span>" : "")
+    + (holidayOf(calBrowse) ? "　<span class='hol-name'>" + holidayOf(calBrowse) + "</span>" : "")
     + "　農運 " + "★".repeat(luck3.score)
 
-    + diaryHtml(calSel);
+    + diaryHtml(calBrowse);
 }
 
 /* ---- カレンダー選択日をヒーローに反映 ---- */
@@ -1226,8 +1227,8 @@ document.querySelectorAll(".tabs button").forEach(btn => {
 
 /* ---- 設定モーダル ---- */
 
-$("calGo").onclick = () => { $("calModal").hidden = true; };
-$("calOpen").onclick = () => { $("calModal").hidden = false; renderCal(); };
+$("calGo").onclick = () => { calSel = calBrowse; showDay(calSel); renderMemoPrompt(); $("calModal").hidden = true; };
+$("calOpen").onclick = () => { calBrowse = calSel; $("calModal").hidden = false; renderCal(); };
 $("calClose").onclick = () => { $("calModal").hidden = true; };
 $("calBackdrop").onclick = () => { $("calModal").hidden = true; };
 $("gearBtn").onclick = () => { $("settingsModal").hidden = false; $("modalClose").focus(); };
