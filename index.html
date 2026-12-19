@@ -14,11 +14,11 @@
 <link rel="manifest" href="manifest.json">
 <style>
 :root{
-  --accent:#9a6b2f;
-  --bg:#f4eee1; --bg2:#ece2cc;
-  --card:#fffdf7;
-  --line:#ddd0b4;
-  --ink:#33302a; --sub:#6f6a5e;
+  --accent:#e3b959;
+  --bg:#10182e; --bg2:#1a2440;
+  --card:#1d2947;
+  --line:#33436b;
+  --ink:#f2ecdc; --sub:#b9c2d9;
 }
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);line-height:1.8;font-size:16px;
@@ -290,6 +290,26 @@ input,select,textarea{background:#fff;color:var(--ink)}
   box-shadow:0 0 30px rgba(220,180,90,.35), inset 0 0 20px rgba(220,180,90,.25)}
 .banner-title h1,.banner-title .sub{color:#fdf6e3}
 #gearBtn{color:#fdf6e3}
+
+/* --- 寒色ベース×暖色アクセント --- */
+.card{box-shadow:0 2px 10px rgba(0,0,0,.25)}
+button{background:#26335a;color:var(--ink)}
+button.on{background:var(--accent);color:#231a05}
+.tabs button.on{color:#231a05}
+input,select,textarea{background:#141e38;color:var(--ink)}
+.cal .day{background:#182440}
+.cal .day.sel{background:#3a3350;box-shadow:0 0 0 1px var(--accent)}
+.cal .day.today{box-shadow:0 0 0 1px var(--accent)}
+.zukan-item{background:#182440}
+.zukan-item.unseen{opacity:.55}
+.progress{background:#2a3860}
+.modal-box{background:#1d2947}
+.quiz-opt.correct{background:#1d4030;color:#b9e8c8;border-color:#3f7d58}
+.quiz-opt.wrong{background:#4a2226;color:#f0c0c4;border-color:#8a444c}
+.cal .day .h,.cal .day.holiday .n,.cal .day.sun .n,.hol-name{color:#ff9d9d}
+.moon{background:radial-gradient(circle at 50% 42%, #fdf3d0, #e9d9a8 68%);
+  box-shadow:0 0 36px rgba(227,185,89,.4), inset 0 0 20px rgba(227,185,89,.3)}
+.cat-tag{background:#3a3350;color:var(--accent)}
 footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:26px;
   letter-spacing:.1em}
 </style>
